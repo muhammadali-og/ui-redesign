@@ -1,0 +1,23 @@
+{
+  "note": "Exact versions this skill was written against. install.mjs fetches these; --latest fetches the newest instead.",
+  "read_on": "2026-12-24",
+  "skills": [
+    { "id": "impeccable", "group": "core", "repo": "pbakaus/impeccable", "sha": "a6ee310ec2cd7dd51334d47a111dd25fc38ecdef", "path": ".claude/skills/impeccable", "license": "Apache-2.0", "job": "Judging screens, app-screen (operate) rules, native iOS/Android rules" },
+    { "id": "krehel", "group": "core", "repo": "jakubkrehel/skills", "sha": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a", "path": "skills", "license": "MIT", "job": "Color, type, layout, surfaces, wording, accessibility rules with exact values" },
+    { "id": "emil", "group": "core", "repo": "emilkowalski/skills", "sha": "82d613b20ae1ef6e8c1951232d8f8edabf784f95", "path": "skills", "license": "MIT", "job": "All animation and gesture work, stress tests, web-on-phone feel" },
+    { "id": "unslop", "group": "core", "repo": "heydamir/unslop", "sha": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd", "path": "skills/unslop", "license": "CC-BY-4.0", "job": "Finding what makes a screen look AI-made; giving it its own character" },
+    { "id": "ui-ux-pro-max", "group": "core", "repo": "nextlevelbuilder/ui-ux-pro-max-skill", "sha": "813772fca40395c162d07851e652ce9f01d1c0f1", "path": ".claude/skills/ui-ux-pro-max", "license": "MIT", "job": "Searchable library: palettes and fonts by product type, UX rules, chart types" },
+    { "id": "extract-taste", "group": "core", "repo": "ibelick/skills", "sha": "301548b627b2415413756e85203f1cd1d47b77b4", "path": "skills/extract-taste", "license": "MIT", "job": "Measuring a reference website or screenshot (sizes, fonts, colors, hover states)" },
+    { "id": "web-guidelines", "group": "core", "repo": "vercel-labs/agent-skills", "sha": "18e8440f8e9eebe072fe1617bf19af957e942a97", "path": "skills/web-design-guidelines", "license": "MIT", "job": "Final code checklist for web interfaces" },
+    { "id": "watch", "group": "video", "repo": "bradautomates/claude-video", "sha": "03ceb42f7fa2c4439aca01752118044baabffb8f", "path": "skills/watch", "license": "MIT", "job": "Watching a whole video or a YouTube link: frames plus transcript" },
+    { "id": "hallmark", "group": "website", "repo": "Nutlope/hallmark", "sha": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92", "path": "skills/hallmark", "license": "MIT", "job": "Marketing sites and landing pages only" },
+    { "id": "frontend-design", "group": "website", "repo": "anthropics/skills", "sha": "719bc4d770751e89b8937629f83a2f87bcdef070", "path": "skills/frontend-design", "license": "Apache-2.0", "job": "Short official brief for a bold direction on marketing pages" },
+    { "id": "react-native", "group": "mobile", "repo": "vercel-labs/agent-skills", "sha": "18e8440f8e9eebe072fe1617bf19af957e942a97", "path": "skills/react-native-skills", "license": "MIT", "job": "React Native and Expo performance and UI rules" }
+  ],
+  "npm": [
+    { "id": "playwright-cli", "group": "core", "packages": ["@playwright/cli@0.1.27"], "license": "Apache-2.0", "job": "Drives Edge or Chrome: pictures, clicks, 60 fps video" },
+    { "id": "axe-core", "group": "core", "packages": ["axe-core@4.14.1"], "license": "MPL-2.0", "job": "Measures contrast, names and other accessibility rules on the running app" },
+    { "id": "astryx", "group": "astryx", "packages": ["@astryxdesign/cli@0.7.34", "@astryxdesign/core@0.7.34", "@stylexjs/stylex@0.19.2", "react@19.3.1", "react-dom@19.3.1"], "license": "MIT", "job": "Meta's design system: page layouts with exact spacing to learn from, and React 19 components" }
+  ],
+  "ffmpeg_fallback": ["ffmpeg-static@5.3.0"]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "ui-redesign",
+  "description": "Redesigns the look, UX and motion of an app that already works, on a safe copy, without breaking what it does.",
+  "author": { "name": "muhammadali-og" },
+  "homepage": "https://github.com/muhammadali-og/ui-redesign",
+  "repository": "https://github.com/muhammadali-og/ui-redesign",
+  "license": "MIT",
+  "keywords": ["design", "redesign", "ui", "ux", "animation", "accessibility"]
+}

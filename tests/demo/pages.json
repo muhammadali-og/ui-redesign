@@ -1,0 +1,24 @@
+{
+  "base": "http://localhost:4567",
+  "login": { "path": "/login", "steps": [{ "type": ["#email", "demo@example.com"] }, { "type": ["#password", "demo"] }, "form button"] },
+  "allow": ["/api/login"],
+  "pages": {
+    "home": "/",
+    "contacts": "/contacts",
+    "contact-open": { "path": "/contacts", "click": ["tbody a"] },
+    "mailboxes": "/mailboxes",
+    "settings": "/settings",
+    "contacts-none": { "path": "/contacts", "fake": { "/api/contacts": { "body": [] } } },
+    "contacts-broken": { "path": "/contacts", "fake": { "/api/contacts": { "status": 500 } }, "expect": "Something went wrong" }
+  },
+  "tasks": {
+    "send-a-message": { "path": "/contacts", "do": ["tbody a", { "type": ["#message", "Hello"] }, "#send"] },
+    "export-replied": { "path": "/contacts", "do": ["#filter", "[data-status=Replied]", "#export"] },
+    "delete-a-contact": { "path": "/contacts", "do": ["tbody .remove"] }
+  },
+  "moves": {
+    "open-contact": { "path": "/contacts", "do": "tbody a" },
+    "open-status-menu": { "path": "/contacts", "do": "#filter" },
+    "go-to-mailboxes": { "path": "/contacts", "do": "nav a[href='/mailboxes']" }
+  }
+}

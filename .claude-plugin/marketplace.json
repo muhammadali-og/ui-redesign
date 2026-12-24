@@ -1,0 +1,6 @@
+{
+  "name": "ui-redesign",
+  "description": "The ui-redesign skill for Claude Code.",
+  "owner": { "name": "muhammadali-og" },
+  "plugins": [{ "name": "ui-redesign", "source": "./", "description": "Redesign an existing app without breaking it." }]
+}

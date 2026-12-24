@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in</title><link rel="stylesheet" href="/style.css"></head>
+<body class="login">
+  <form class="card" id="form">
+    <h1>Welcome back! 👋</h1>
+    <label for="email">Email</label><input id="email" name="email" type="email">
+    <label for="password">Password</label><input id="password" name="password" type="password">
+    <p class="error" id="error"></p>
+    <button class="primary">Sign in</button>
+  </form>
+  <script>
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const res = await fetch('/api/login', { method: 'POST', body: JSON.stringify({ email: email.value, password: password.value }) })
+      if (res.ok) location.href = '/'
+      else error.textContent = (await res.json()).error
+    })
+  </script>
+</body>
+</html>
