@@ -1,59 +1,109 @@
-# UI redesign
+# UI Redesign
 
-**One skill for [Claude Code](https://claude.com/claude-code) that redesigns an app you already have: the look, the usability and the animations, without breaking what it does.**
+[![tests](https://github.com/muhammadali-og/ui-redesign/actions/workflows/test.yml/badge.svg)](https://github.com/muhammadali-og/ui-redesign/actions/workflows/test.yml)
 
-There are many good design skills. Finding them, installing each one and knowing which to trust when they disagree is work. This skill brings fourteen helpers along, says which one decides what, and adds what they lack: a safe copy, measured checks, and proof that everything still works.
+**One AI skill that redesigns the app you already have: the look, the usability and the animations, without breaking what it does.** It brings fourteen design helpers along, so there is nothing else to collect. For Claude Code, OpenAI Codex and Google Antigravity.
 
-![The contacts page of the practice app before and after the redesign](docs/before-after-contacts.webp)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/today.webp">
+  <img src="docs/film.webp" alt="Film: a plain purple dashboard turns into a live city map. A van brings bikes to an empty station, the broken part of a bike is marked on a drawing, the app turns dark, and three phones show the mobile version." width="100%">
+</picture>
 
-*The practice app that comes with this skill, before and after. Same data, same functions. The new table puts name and city together, shows the status without colored pills, and offers the next step in the row. All names and numbers are made up.*
+```
+npx skills add muhammadali-og/ui-redesign -g -a claude-code
+```
+
+Then open your project and type `/ui-redesign`. [Codex and Antigravity](#install) · [Your first chat](#your-first-chat)
+
+## More than new colors
+
+The skill asks what each screen is for, and rearranges it so that the next step is obvious.
+
+![The start page before: four number boxes and a list of warnings. After: a city map with every station, the next van trip worked out, and today's rides compared with a usual day](docs/today.webp)
+
+![The bike list before: a flat table with a red delete button in every row. After: bikes with a problem first, and a drawing that marks the broken part](docs/bikes.webp)
+
+![The stations before: twelve equal cards. After: one box for every dock, filled when a bike is in it](docs/stations.webp)
+
+![The dark theme on a desktop, and the start page on a phone](docs/dark.webp)
+
+*Rondel is a made-up bike-sharing app, built for this page with the rules and tools of this skill. Both versions run on the same data and do the same work: the skill's own check did six jobs in each, such as sending the van, starting a repair and exporting the list, and the results matched. Try them yourself: [`examples/rondel`](examples/rondel).*
 
 ## Install
 
-**As a plugin.** Type these two lines in Claude Code:
+You need [Node.js](https://nodejs.org) 18 or newer, and Chrome or Edge for web apps. Type the line for your program into a terminal. The rest is fetched on the first run.
+
+| Program | Install | Start it in the chat with |
+| --- | --- | --- |
+| **Claude Code** | `npx skills add muhammadali-og/ui-redesign -g -a claude-code` | `/ui-redesign` |
+| **OpenAI Codex** | `npx skills add muhammadali-og/ui-redesign -g -a codex` | `$ui-redesign` |
+| **Google Antigravity** | `npx skills add muhammadali-og/ui-redesign -g -a antigravity` | `/ui-redesign` |
+
+Start a new chat afterwards. If the command does not show up, restart the program. Newer version: `npx skills update ui-redesign -g`.
+
+**No terminal?** Paste this into the chat of your program:
+
+> Download https://github.com/muhammadali-og/ui-redesign and copy its folder `skills/ui-redesign` into my personal skills folder.
+
+The folders in your home folder are `.claude/skills` (Claude Code), `.agents/skills` (Codex) and `.gemini/config/skills` (Antigravity).
+
+**Claude Code as a plugin.** Type these two lines in Claude Code, then start with `/ui-redesign:ui-redesign`:
 
 ```
 /plugin marketplace add muhammadali-og/ui-redesign
 /plugin install ui-redesign@ui-redesign
 ```
 
-Then start it with `/ui-redesign:ui-redesign`, or just ask Claude to redesign your app.
+**In Codex and Antigravity,** the program may ask before it goes online or writes outside your project. The skill needs both on the first run, to fetch its helpers into one folder in your home folder. The skill was made and tried in Claude Code. In the other two, the installation is tested, but no whole redesign yet. Tell us how yours went.
 
-**Or as a personal skill.** Tell Claude Code:
+## Your first chat
 
-> Download https://github.com/muhammadali-og/ui-redesign and copy its folder `skills/ui-redesign` into my personal skills folder (`.claude/skills` in my home folder).
+![The eight steps: reads your app, asks you once, studies the videos, builds the colors, shows a sample, builds on a copy, checks everything, you decide](docs/steps.webp)
 
-Then start it with `/ui-redesign`. If the command does not show up, start a new session.
+**1. Open your project's folder** in your program and start a new chat.
 
-You need [Node.js](https://nodejs.org) 18 or newer, and Chrome or Edge for web apps. The rest is fetched on the first run. If a job needs one more program, such as Python for the palette library, Claude tells you and gives you the command.
+**2. Type the command.** Alone is enough. You can also say what bothers you:
 
-## How it goes
+> /ui-redesign This is the tool my team uses all day. It looks dated, and nobody finds the open orders.
 
-| | You | Claude |
-| --- | --- | --- |
-| 1 | Open your project and type the command once | Starts a test copy, takes pictures, writes down what the app can do, and finds the worst problems and old bugs |
-| 2 | Answer five questions. "You choose" is always fine | Studies your logo, links, screenshots and videos |
-| 3 | Click through a sample of your busiest screens, and say go | Plans every screen: what comes first, what goes, what gets easier |
-| 4 | Try the finished copy and say what you do not like, in plain words | Builds screen by screen, looks at each one, measures it, corrects it |
-| 5 | Say "switch it" | Moves the new look into the live app, and leaves a way back |
+**3. Answer five questions.** Before it asks, it has looked at your app and tells you what it found. "You choose" is fine for each one.
 
-**Works for** web apps, dashboards, CRMs, internal tools and websites. Phone apps too, but there Claude depends on screenshots from an emulator or from you.
+| It asks for | A good answer |
+| --- | --- |
+| Your logo | The file, as SVG or PNG, in the folder `ui-references` that it made in your project |
+| Color | "From the logo", a color you name, or "you choose" |
+| Examples you like | A link, a screenshot or a video, and *what* you like about it: "the menu of this one, the table of that one" |
+| How close | "As inspiration", or "copy this one closely" |
+| How far | "Keep the layout", or "you may rearrange everything, but leave the checkout alone" |
 
-**No app yet?** Claude looks first and tells you. This skill improves what exists. For an idea or an empty folder it can do the design part: rules, colors and a clickable sample to build from.
+**4. Click through the sample.** You get your busiest screens to try. Say what you do not like, in plain words: "too much red", "the list should come first". Say "go" when it is right.
 
-## Show it what you like
+**5. Let it build.** It works on a copy, screen by screen, and shows you pictures on the way.
 
-![The redesigned practice app in motion](docs/motion.webp)
+**6. Try the finished copy,** then say "switch it". Only now your real app changes, and there is a way back.
 
-Videos are the best reference. Put them into the folder `ui-references` that Claude makes in your project:
+Type the command once per chat. After that, just talk. On another day, type it again and it goes on where it stopped.
 
-- **A screen recording** of an app whose animations you like. Record at 60 frames a second and do each action twice. Claude goes through it frame by frame and measures what moves, how far and how long.
-- **A reel or clip with design tips.** Claude reads the tips and uses the ones that fit your app.
-- **Links and screenshots:** one for your busiest screen, one for tables or lists.
+**More ways to start**
+
+> /ui-redesign only the animations
+>
+> /ui-redesign only the settings page, keep everything else
+>
+> /ui-redesign Make it feel like the app in ui-references/menu.mp4
+>
+> /ui-redesign Do not ask me anything, choose yourself
+
+### Videos are the best reference
+
+- **A screen recording** of an app whose animations you like. Record at 60 frames a second and do each action twice. The skill goes through it frame by frame and measures what moves, how far and how long.
+- **A reel or clip with design tips.** It reads the tips and uses the ones that fit your app.
 
 What it needs to watch videos comes with the skill.
 
-## What it brings along
+## Many design skills in one
+
+Good design skills exist, but there are many. Finding them, installing each one and knowing which to trust when they disagree is work. `/ui-redesign` fetches fourteen helpers by itself, says which one decides what, and adds what they lack: a safe copy, measured checks, and proof that everything still works.
 
 | Skill | Made by | What it decides here |
 | --- | --- | --- |
@@ -81,18 +131,19 @@ They are downloaded from their makers, at fixed versions that were tested togeth
 - **It measures.** Contrast, status colors for color-blind people, keyboard use, screen widths from phone to large monitor, dropped animation frames.
 - **It forgets no corner.** Menus, dialogs, emails, the browser extension and the tab icon each have a line on a list.
 
-![The mailboxes page of the practice app before and after the redesign](docs/before-after-mailboxes.webp)
+## Questions
 
-*Another page of the practice app: the problem and its button stand where they belong, and nothing leaves holes.*
+**Which apps does it work for?** Web apps, dashboards, CRMs, admin panels, internal tools and websites, whatever they are built with. Phone apps too, but there it depends on screenshots from an emulator or from you.
 
-## Good to know
+**No app yet?** It looks first and tells you. This skill improves what exists. For an idea or an empty folder it can do the design part: rules, colors and a clickable sample to build from.
 
-- **Type the command once per chat.** After that, just talk. On another day, type it again and it goes on where it stopped.
-- **Only one part?** Say so: `/ui-redesign only the animations`.
-- **It takes a while.** A small app is a matter of one sitting. A big one needs hours and uses a lot of your Claude limit, because every screen is built and looked at.
-- **On your computer:** the helpers go into one folder, `~/.claude/ui-redesign-kit` (about 210 MB). No hooks, no changed settings. Notes and pictures go into `.ui-redesign` in your project, which stays out of git. To remove everything, delete the skill and that folder.
-- **Test data only.** The browser tool stops the usual requests that send, save or delete something, but it cannot recognize all of them (live connections, for example). That is why the skill works on a copy.
-- **Sign-in:** you do that yourself or use a test account. The saved sign-in stays in `.ui-redesign/signin.json` on your computer and is deleted at the end.
+**How long does it take?** A small app is a matter of one sitting. A big one needs hours and uses a lot of your plan's limit, because every screen is built and looked at.
+
+**What does it put on my computer?** The helpers go into one folder, `~/.claude/ui-redesign-kit` (about 210 MB, also with Codex and Antigravity). No hooks, no changed settings. Notes and pictures go into `.ui-redesign` in your project, which stays out of git. To remove everything, delete the skill and that folder.
+
+**Can it touch my real data?** It works on a copy with test data. The browser tool also stops the usual requests that send, save or delete something, but it cannot recognize all of them (live connections, for example). So never point it at real data.
+
+**And the sign-in?** You do that yourself or use a test account. The saved sign-in stays in `.ui-redesign/signin.json` on your computer and is deleted at the end.
 
 ## For developers
 
@@ -106,7 +157,7 @@ The scripts in [`skills/ui-redesign/scripts`](skills/ui-redesign/scripts) also w
 | `inventory.mjs` | Lists what an app can do and how consistent it is, and compares later |
 | `install.mjs` | Fetches the helpers |
 
-`tests/demo` holds the practice app with its deliberately bad interface. Start it with `node tests/demo/server.mjs`, and let the skill loose on a copy of the folder. The tests run on Windows, macOS and Linux:
+`examples/rondel` holds both versions of the showcase app: open `before/index.html` and `after/index.html` in a browser. `tests/demo` holds a second practice app with a deliberately bad interface and a small server, for trying the skill: start it with `node tests/demo/server.mjs`, and let the skill loose on a copy of the folder. The tests run on Windows, macOS and Linux:
 
 ```
 node skills/ui-redesign/scripts/install.mjs --only core,video
@@ -117,4 +168,4 @@ Found a mistake, or a redesign that went wrong? Open an issue with a picture and
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The helpers keep their own licenses.
+MIT, see [LICENSE](LICENSE). The helpers keep their own licenses. The typefaces in the example, Gabarito and Instrument Sans, are under the SIL Open Font License.

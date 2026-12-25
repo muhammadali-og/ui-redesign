@@ -1,6 +1,6 @@
 {
   "name": "ui-redesign",
-  "description": "The ui-redesign skill for Claude Code.",
+  "description": "One skill that redesigns the app you already have, with fourteen design helpers inside.",
   "owner": { "name": "muhammadali-og" },
   "plugins": [{ "name": "ui-redesign", "source": "./", "description": "Redesign an existing app without breaking it." }]
 }

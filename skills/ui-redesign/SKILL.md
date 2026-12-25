@@ -2,9 +2,9 @@
 name: ui-redesign
 description: Redesigns the look, UX and motion of an app that already works (web app, dashboard, CRM, internal tool, website or mobile app) without breaking what it does. Fetches the design skills it needs from GitHub, asks for a logo, colors, reference sites, screenshots and screen recordings, measures them, plans the whole redesign, builds it step by step on a safe copy, checks every screen in a real browser, lets the user try it, and switches the live app only on their word. Use when someone says the UI looks bad, plain, generic, outdated or AI-made, asks to redesign, restyle, modernize or improve the UI, UX or animations of an existing project, wants their app to look or move like a reference, or hands over design references for one. Not for building a new product from nothing or for a one-line style fix.
 license: MIT
-compatibility: Made for Claude Code. Needs Node 18+ and internet for the first run. Edge or Chrome to look at web apps. ffmpeg for reference videos is fetched when missing.
+compatibility: Made for Claude Code; the same format installs in OpenAI Codex and Google Antigravity. Needs Node 18+ and internet for the first run. Edge or Chrome to look at web apps. ffmpeg for reference videos is fetched when missing.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # UI redesign
@@ -35,6 +35,7 @@ If `.ui-redesign/ROADMAP.md` exists in the project, a redesign is already under 
 ### 1. Set up (at most one question)
 
 - Run `node "SKILL/scripts/install.mjs"`. It fetches the helper skills from GitHub into KIT and lists what the computer lacks. Tell the user in two or three plain lines that this one skill brings the others along, so there is nothing else to install, and name the main ones and their jobs from what the script prints. If the computer has no Node 18 or newer, ask the user to install it from nodejs.org first (Windows: `winget install OpenJS.NodeJS.LTS`), because the scripts need it. If something else fails, go on and use "When a helper is missing" in the skill map.
+- **In Codex, Antigravity and other programs** the first run may be stopped, because it goes online and writes to KIT in the home folder. Ask the user to allow both. If writing there stays forbidden, set `UI_KIT_DIR` to `.ui-redesign/kit` in the project for every command. Where these files name something your program lacks, such as a subagent or a question tool, do that part yourself and say so.
 - If it reports that a program is missing (a browser, Python, yt-dlp), ask once, only when this job needs it, and give the exact command it printed.
 - Make the safe copy as [references/safe-copy.md](references/safe-copy.md) says: a branch, or a separate folder when the app is in daily use from this one.
 - Create `.ui-redesign/` in the project for your notes and pictures, and `ui-references/` for the user's files, and keep both out of git.
