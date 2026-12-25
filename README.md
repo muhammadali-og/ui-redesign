@@ -13,7 +13,7 @@
 npx skills add muhammadali-og/ui-redesign -g -a claude-code
 ```
 
-Then open your project and type `/ui-redesign`. [Codex and Antigravity](#install) · [Your first chat](#your-first-chat)
+Then open your project and type `/ui-redesign`. [Codex and Antigravity](#install) · [Your first chat](#your-first-chat) · [Try the demo app](https://muhammadali-og.github.io/ui-redesign/examples/rondel/after/)
 
 ## More than new colors
 
@@ -27,7 +27,7 @@ The skill asks what each screen is for, and rearranges it so that the next step 
 
 ![The dark theme on a desktop, and the start page on a phone](docs/dark.webp)
 
-*Rondel is a made-up bike-sharing app, built for this page with the rules and tools of this skill. Both versions run on the same data and do the same work: the skill's own check did six jobs in each, such as sending the van, starting a repair and exporting the list, and the results matched. Try them yourself: [`examples/rondel`](examples/rondel).*
+*Rondel is a made-up bike-sharing app, built for this page with the rules and tools of this skill. Both versions run on the same data and do the same work: the skill's own check did six jobs in each, such as sending the van, starting a repair and exporting the list, and the results matched. Click through them yourself: [before](https://muhammadali-og.github.io/ui-redesign/examples/rondel/before/) and [after](https://muhammadali-og.github.io/ui-redesign/examples/rondel/after/). The code is in [`examples/rondel`](examples/rondel).*
 
 ## Install
 
