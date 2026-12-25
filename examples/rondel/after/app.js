@@ -1,5 +1,5 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], R = Rondel, main = $('#main')
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width: 760px)')
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width: 900px)')
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt()};`)
 const bikesWord = (n) => `${n} ${n === 1 ? 'bike' : 'bikes'}`
 const say = (text) => { const t = $('#toast'); t.textContent = text; t.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => t.classList.remove('on'), 2600) }
@@ -22,9 +22,15 @@ function way(from, to) { // the shortest way over the streets
   return best[to][1]
 }
 const stop = (s, i) => `<g class="stop ${R.need(s)}" data-stop="${s.id}" style="--sx:${s.x}px;--sy:${s.y}px;--i:${i}"><g class="pop"><circle class="halo" r="27"/><circle class="face" r="27"/><circle class="track" r="21" pathLength="100"/><circle class="fill" r="21" pathLength="100" style="--p:${(s.bikes / s.docks) * 100}"/><text y="6">${s.bikes}</text><text class="name" y="46">${s.name}</text></g></g>`
+function view() { // fits all stations into the part of the map that no card covers
+  const w = document.documentElement.clientWidth, small = phone.matches, h = small ? 330 : Math.max(720, innerHeight - 72)
+  const s = small ? Math.min((w - 20) / 830, 0.58) : Math.min((w - 540) / 715, (h - 400) / 325, 1.1)
+  const [x, y] = small ? [502 - w / 2 / s, 260 - 165 / s] : [145 - (480 + Math.max(0, w - 540 - 715 * s) / 2) / s, 95 - 110 / s]
+  return [x, y, w / s, h / s].map(Math.round).join(' ')
+}
 function map() {
   const lanes = ['M-380 60 L980 -30', 'M-380 250 L960 40', 'M-380 520 Q200 380 560 560', 'M-60 -80 L60 720', 'M230 -80 L250 720', 'M405 -80 L390 720', 'M560 -80 L590 300', 'M-220 -80 L-160 720', 'M760 440 L1100 420', 'M930 -80 L960 720', 'M780 -80 L800 720', 'M640 520 L1100 560', 'M-380 400 L420 340']
-  return `<svg class="map" viewBox="${phone.matches ? '85 -95 840 710' : '-365 -8 1300 750'}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of the stations. The same information is in the lists on this page.">
+  return `<svg class="map" viewBox="${view()}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of the stations. The same information is in the lists on this page.">
   <path class="park" d="M560 -10q90-40 150 30t10 90q-60 50-120 20t-40-140Z"/><path class="park" d="M40 120q60-60 120-30t60 100q-40 70-120 60T40 120Z"/><path class="park" d="M880 440q80-20 110 40t-60 110q-90 20-100-50t50-100Z"/><path class="park" d="M-260 420q90-30 140 20t-10 120q-100 40-150-20t20-120Z"/>
   ${[[-300, 80, 90, 60], [-120, 120, 80, 90], [280, 160, 70, 45], [430, 300, 90, 50], [250, 420, 90, 60], [840, 30, 90, 70], [890, 240, 60, 60], [-60, 300, 80, 50], [440, 40, 80, 60], [660, 560, 90, 60]].map(([x, y, w, h]) => `<rect class="block" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`).join('')}
   ${lanes.map((d) => `<path class="lane" d="${d}"/>`).join('')}<path class="water" d="M745 -110 C770 60 800 170 770 265 S650 390 570 470 S500 640 480 800"/>
@@ -173,6 +179,6 @@ function theme(b) {
 }
 document.addEventListener('submit', (e) => { e.preventDefault(); R.addNote(e.target.dataset.id, $('#note').value.trim()); panel(); say('Note saved') })
 document.addEventListener('input', (e) => { if (e.target.id === 'q') { query = e.target.value; rows() } })
-addEventListener('hashchange', show); phone.addEventListener('change', show); addEventListener('resize', () => $$('#nav, .tabs').forEach(slide))
+addEventListener('hashchange', show); phone.addEventListener('change', show); addEventListener('resize', () => { $$('#nav, .tabs').forEach(slide); $('.map')?.setAttribute('viewBox', view()) })
 document.fonts.ready.then(() => slide($('#nav')))
 show()
