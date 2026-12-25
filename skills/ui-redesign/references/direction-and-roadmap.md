@@ -1,5 +1,19 @@
 # Direction, DESIGN.md and the roadmap
 
+**In this file:** what the screen is for, the direction, DESIGN.md, BRIEF.md, COVERAGE.md, ROADMAP.md, what matters by kind of app.
+
+## What the screen is for
+
+Before any color, answer five questions for every main screen, in `BRIEF.md`:
+
+1. What does the user have to decide here?
+2. What do they do next, and how many clicks away is it?
+3. What is shown twice, or is the same in nearly every row?
+4. What can be folded away or merged?
+5. What do they need for the decision that is not on this screen, though the app knows it?
+
+The answers are the redesign. The look comes after. What they change goes into the plan, so the user can say no.
+
 ## The direction
 
 Write five lines, from the product and not from fashion:
@@ -30,20 +44,20 @@ If the project has a `CLAUDE.md`, offer to add one line to it: "Before UI work, 
 
 ## BRIEF.md
 
-Where things are (see `safe-copy.md`), what the app is, who uses it and on which screen size, the screens in order of importance, the ten worst problems, the user's answers, the reference notes, and what must not change.
+Where things are (see `safe-copy.md`), what the app is, who uses it and on which screen size, the screens in order of importance, what each screen is for, the ten worst problems, the user's answers, the reference notes, and what must not change.
 
 ## COVERAGE.md
 
-This list exists because of the most common complaint after a redesign: "here it looks like you did not work." It has one row for every screen **and** every part that opens or sits in a corner: menus, pickers, popovers, dialogs, side panels, the top right corner, the account menu, alerts, filters, sign-in, the phone menu, toasts. `inventory.mjs` prints the parts that open; the corners you find by looking.
+This list exists because of the most common complaint after a redesign: "here it looks like you did not work." It has one row for every screen **and** every part that opens or sits in a corner: menus, pickers, popovers, dialogs, side panels, the top right corner, the account menu, alerts, filters, sign-in, the phone menu, toasts. The other things that carry the brand get rows too: extension, emails, PDFs, error pages, tab icon. `inventory.mjs` prints the parts that open; the corners you find by looking.
 
-| Part | Where | Layout | States | Motion | Seen |
+| Part | Where | Better now | States | Motion | Seen |
 | --- | --- | --- | --- | --- | --- |
-| Folder picker | Contacts | new | done | in and out | `contacts-picker-1440-light.png` |
+| Folder picker | Contacts | Finds a folder by typing; before, a scroll through 40 | done | in and out | `contacts-picker-1440-light.png` |
 
-- **Layout** is one of: *new* (thought out again for its job), *kept* (it was good, with the reason), *recolored* (new colors on the old arrangement). *Recolored* is unfinished work.
+- **Better now:** one sentence that says what the user can do faster or understand sooner. *Kept*, with the reason, when it was good already. No sentence, or one that only names the look, means unfinished.
 - **States:** hover, focus, open, empty, loading, wrong, very long, as far as they apply.
 - **Motion:** a row of the motion list, or "none" with the reason.
-- **Seen:** the picture you looked at. No picture, not done.
+- **Seen:** the picture you looked at. `look.mjs seen .ui-redesign/COVERAGE.md .ui-redesign/after` lists the rows without one, and the pictures without a row.
 
 For each row ask two things. Would the user notice that somebody worked here? Would a new user know what it is? An icon or a word that nobody can explain, such as a small flask that means "test mode", is replaced by plain words.
 
@@ -63,15 +77,26 @@ Ordered steps with a checkbox each. Every step names the screens or files, what 
 | 7 | **States:** empty, loading, error, very long, very many, none | each state seen once |
 | 8 | **Words:** labels, errors, empty screens | buttons say what they do, errors say how to fix it |
 | 9 | **Phone and in-between widths** | nothing clipped from 320px up |
+| 9b | **Everything else with the brand:** extension, emails, PDFs, error pages, tab icon | each one seen as its user gets it |
 | 10 | **Motion** | `motion.md`: every row of the motion list has its way in and out, and is measured |
-| 11 | **Coverage** | no row of `COVERAGE.md` is empty or says *recolored* |
+| 11 | **Coverage** | every row of `COVERAGE.md` says what got better |
 | 12 | **Final checks** | `build-loop.md`, "Final checks" |
 
-Drop steps that do not apply and say so. For a small app (up to about five screens), join steps but keep the order, and write brief, roadmap and coverage into one file, `ROADMAP.md`.
+Drop steps that do not apply and say so. For a small app (up to about five screens), join steps but keep the order, and write brief, roadmap and coverage into one file, `ROADMAP.md`, and give `look.mjs seen` that file.
 
 ## What matters by kind of app
 
-**Dashboard, CRM, outreach tool, admin panel.** People live in it, so speed of reading beats beauty. The first screen answers "what needs me now?" and leads to the action, not four equal number boxes. Tables: figures aligned right, one clear identifying column, 36 to 44px rows, a header that stays, sorting and filters that show their state, bulk actions that appear on selection, and a clear empty result. If the app lacks sorting, filters or bulk actions, suggest them in the plan; do not slip them in. Pipelines: columns with counts and totals, cards with only what decides the next step, dragging with a keyboard or menu way to do the same. Details open in a side panel beside the list when people go through many in a row, with previous, next and the place in the list, and the main actions always in reach. Keep the place of things that daily users know by heart. How much moves: `motion.md`.
+**Dashboard, CRM, outreach tool, admin panel.** People live in it, so speed of reading beats beauty. The first screen answers "what needs me now?" and leads to the action, not four equal number boxes. Tables, in this order:
+
+- *Merge* what belongs together: name with a picture and the email under it is one column, not three.
+- *Drop* a column that says the same in nearly every row ("Active"). Mark only the rows that differ.
+- *Say what to do, not only what is wrong:* "Reply to message" as a button in the row beats a tag "New message".
+- *Keep the frequent action in the row,* the rare ones in a menu at its end, delete last and apart.
+- *Search and a filter for "needs you"* above, with counts.
+- *On a phone* each row becomes a card with less in it.
+- Figures aligned right, 36 to 44px rows, a header that stays, sorting that shows its state, bulk actions on selection, a clear empty result.
+
+ If the app lacks sorting, filters or bulk actions, suggest them in the plan; do not slip them in. Pipelines: columns with counts and totals, cards with only what decides the next step, dragging with a keyboard or menu way to do the same. Details open in a side panel beside the list when people go through many in a row, with previous, next and the place in the list, and the main actions always in reach. Keep the place of things that daily users know by heart. How much moves: `motion.md`.
 
 **Marketing site or landing page.** One idea on the first screen, one main action, the real product shown early. More room, larger type, one memorable moment. Scroll effects must work without a mouse and with reduced motion. Watch loading weight.
 

@@ -40,8 +40,11 @@ Only when the user says so. Then in this order:
 2. Is there a fresh backup of the data? The redesign should not touch data, but a restart can.
 3. Merge the newest live version into the redesign first, settle conflicts there, and run the checks on the combined version. The project may have moved on while you worked.
 4. Mark the way back: a git tag on the old version, for example `before-new-look`.
-5. Merge, then build and restart the way the user normally starts it, with their own start file, so it also starts tomorrow.
-6. Look, press nothing: does it answer, does the sign-in page show, are the counts the same as before? Do not type the user's password.
-7. Tell them what to do now, what you could not see, and how to go back.
+5. Parts that are released on their own (a browser extension, a mobile app, email templates): raise their version number, and write down who has to upload or update what. Until everybody has it, old and new versions must work with the same server.
+6. Merge, then build and restart the way the user normally starts it, with their own start file, so it also starts tomorrow.
+7. Look, press nothing: does it answer, does the sign-in page show? Ask the user to sign in themselves, then open the main pages with the real data and compare the counts with those from before. For pictures use `login` (its window) and `shots` with a list of its own that has no clicks and no `writes`; never run `tasks`, `sweep` or `feel` on the live app. Do not type their password.
+8. Check that each part from step 5 really shows the new version number where it is used.
+9. Update the project's own docs where they describe screens, and delete every `signin.json`.
+10. Tell them what to do now, what you could not see, and how to go back.
 
-Leave the branch and the copy until they have used the new version for some days.
+Leave the branch and the copy until they have used the new version for some days, and then ask whether to remove them.

@@ -1,6 +1,6 @@
 # Looking at the app
 
-**In this file:** the page list, pictures, states, measuring, main tasks, side by side, other ways to look, mobile, when you cannot see it, how to read a picture.
+**In this file:** the page list, pictures, states, measuring, finding old bugs, main tasks, side by side, other ways to look, mobile, when you cannot see it, how to read a picture.
 
 You must see what you build. For web apps `scripts/look.mjs` does the regular work with the Edge or Chrome that is installed. Run it; you do not need to read it.
 
@@ -16,6 +16,8 @@ Write `.ui-redesign/pages.json` once. It makes the "before" and the "after" pict
   "dark": { "theme": "dark" },
   "pages": {
     "contacts": "/contacts",
+    "sign-in": { "path": "/login", "signedOut": true },
+    "not-found": { "path": "/no-such-page", "expect": "404" },
     "contact-open": { "path": "/contacts", "click": ["tbody tr"] },
     "contacts-filter-menu": { "path": "/contacts", "click": ["role=button[name='Filter']"] }
   },
@@ -29,7 +31,7 @@ Write `.ui-redesign/pages.json` once. It makes the "before" and the "after" pict
 }
 ```
 
-- **pages:** every screen, and every menu, dialog and panel that opens, as its own entry with the clicks that lead there.
+- **pages:** every screen, and every menu, dialog and panel that opens, as its own entry with the clicks that lead there. `signedOut` opens it as a visitor: sign-in, sign-up, forgotten password.
 - **moves:** every change that is animated or should be. `first` gets there, `do` is the one step that is measured.
 - **A step** is a Playwright selector to click, or `{"type": [selector, text]}`, `{"press": "Escape"}`, `{"hover": selector}` or `{"wait": 500}`. Text that starts with `$` comes from the environment.
 - **expect:** part of an error that belongs on this page, such as `"expect": "401"` for a wrong password.
@@ -70,7 +72,16 @@ node "SKILL/scripts/look.mjs" check .ui-redesign/pages.json --widths 1366 --them
 node "SKILL/scripts/look.mjs" feel .ui-redesign/pages.json .ui-redesign/shots/moves
 ```
 
-`check` goes through every page, at one width plus phone widths down to 320: contrast and names with axe-core, visible keyboard focus, things that cover the focus, sideways scrolling on a phone, script errors, and signs of a generic look (pale tags, colored sentences, uneven cards, boxes in boxes, lone icons). "To fix" is measured. "To look at" needs your judgment. Automatic checks find roughly half of all accessibility problems, so a clean result is not a proof. `feel` is explained in `motion.md`.
+`check` goes through every page at the first width; more widths, and always 390 and 320, are tried for things that stick out or get cut off, and it names what does. It covers contrast and names with axe-core, visible keyboard focus, things that cover the focus, sideways scrolling on a phone, script errors, and signs of a generic look (pale tags, colored sentences, uneven cards, boxes in boxes, lone icons). "To fix" is measured. "To look at" needs your judgment. Automatic checks find roughly half of all accessibility problems, so a clean result is not a proof. `feel` is explained in `motion.md`.
+
+## Finding old bugs
+
+```
+node "SKILL/scripts/look.mjs" sweep .ui-redesign/pages.json --save .ui-redesign/before-sweep.json
+node "SKILL/scripts/look.mjs" sweep .ui-redesign/pages.json --compare .ui-redesign/before-sweep.json
+```
+
+It starts from the page list, follows the links, and presses every tab, column head, filter, menu and export once: script errors, failed requests, pages that go blank. Requests that write are blocked even with `"writes": true` (only `allow` gets through), and buttons and links named delete, send, pay, sign out and the like are left alone and listed: try those by hand. A button that changes something with a plain GET is not recognized, so test data only. With `--compare`, old errors and new ones are listed apart; an old error with new wording counts as new. It presses one thing at a time and not every combination, only the first row of a table, at most 60 pages, and says when it stopped early.
 
 ## Main tasks
 

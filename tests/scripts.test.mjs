@@ -51,7 +51,10 @@ describe('palette.mjs', () => {
       const out = join(tmp, 'color' + c.slice(1))
       const r = await run('palette.mjs', 'build', '--accent', c, '--out', out)
       assert.equal(r.code, 0, `${c}: ${r.out}`)
-      assert.ok(JSON.parse(readFileSync(join(out, 'tokens.json'), 'utf8')).dark.accent)
+      const made = JSON.parse(readFileSync(join(out, 'tokens.json'), 'utf8'))
+      assert.ok(made.dark.accent)
+      assert.ok(made.contrast.light.some((x) => x.text === 'danger-mark'))
+      assert.ok(!made.notes.some((n) => /color-blind/.test(n)), made.notes.join())
     }
   })
   test('a logo gives its own color', async () => {
@@ -208,6 +211,39 @@ describe('look.mjs on pages that could fool it', () => {
     const r = await ask('check', { pages: { keys: '/keys' } })
     assert.match(r.out, /no visible keyboard focus on button "Last"/)
     assert.doesNotMatch(r.out, /focus on button "(one|two)"/)
+  })
+  test('sweep finds what was always broken, tells it from new errors, and changes nothing', async () => {
+    const saved = join(tmp, 'sweep.json')
+    app.wrote.length = 0
+    const first = await ask('sweep', { writes: true, pages: { table: '/table' } }, '--save', saved)
+    assert.equal(first.code, 2, first.out)
+    for (const what of [/^3 pages opened/m, /\/noisy, opening: script error: .*broken from the start/, /Not pressed.*Leave.*Bin it/, /\/table, pressing "Worth": script error: .*cannot sort/, /\/table, pressing "Old ones": the server answered 500 to GET \/broken/, /\/linked, pressing "Show": script error: .*cannot show Mine/, /Not pressed.*Delete all/]) assert.match(first.out, what)
+    assert.doesNotMatch(first.out, /pressing "(Start|Name|View)"/)
+    assert.deepEqual(app.wrote, [])
+    assert.equal((await ask('sweep', { pages: { table: '/table' } }, '--compare', saved)).code, 0)
+    const known = JSON.parse(readFileSync(saved, 'utf8'))
+    writeFileSync(saved, JSON.stringify(Object.fromEntries(Object.entries(known).filter(([k]) => !/cannot sort/.test(k)))))
+    const later = await ask('sweep', { pages: { table: '/table' } }, '--compare', saved)
+    assert.equal(later.code, 2)
+    assert.match(later.out, /NEW, .*\n {2}- [^\n]*cannot sort\n\nOld, /)
+  })
+  test('check tries the widths it is given and names what sticks out', async () => {
+    const r = await ask('check', { pages: { wide: '/wide', long: '/long' } }, '--widths', '1440,600')
+    assert.match(r.out, /100px too wide at 600px, so the page scrolls sideways, because of nav\.tabs "Many tabs"/)
+    assert.match(r.out, /\d+px too wide at 1440px, so the page scrolls sideways\n\s+on long/)
+  })
+  test('feel --reduced sees a movement that a script draws', async () => {
+    const r = await ask('feel', { moves: { script: { path: '/script-move', do: '#b' } } }, join(tmp, 'reduced'), '--reduced')
+    assert.match(r.out, /script: \d+ frames were drawn with reduced motion/)
+  })
+  test('seen compares the coverage list with the pictures', async () => {
+    const md = join(tmp, 'COVERAGE.md'), pics = join(tmp, 'pics')
+    mkdirSync(pics)
+    for (const f of ['home-1440-light.png', 'extra.png']) writeFileSync(join(pics, f), '')
+    writeFileSync(md, '| Step | Done |\n| --- | --- |\n| Frame | yes |\n\n| Place | Now | Seen |\n| --- | --- | --- |\n| Home | faster | home-1440-light.png |\n| Menu | clearer | menu.png |\n| Dialog | clearer | |\n')
+    const r = await run('look.mjs', 'seen', md, pics)
+    assert.equal(r.code, 2)
+    for (const what of [/1 of 3 rows/, /Menu: menu\.png does not exist/, /Dialog: no picture/, /belong to no row: extra\.png/]) assert.match(r.out, what)
   })
   test('feel sees a late start and a page that is busy', async () => {
     const r = await ask('feel', { moves: { late: { path: '/late', do: '#b' }, busy: { path: '/busy', do: '#b' } } }, join(tmp, 'trap-moves'))

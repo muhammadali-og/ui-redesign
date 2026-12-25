@@ -49,7 +49,9 @@ Notice what does **not** move. Good tools leave most changes instant, and that r
 
 **Templates and products of others:** many references are paid templates. Say so in your notes and take ideas only: no code, names, photos or artwork.
 
-**A YouTube link, a long video, or one where someone talks:** use the `watch` helper first to find the useful minutes, with `--engine local`. Its frames are at most two a second, which is fine for layout and useless for timing an animation. For timing, cut that part out and run `motion.mjs` on it. With a Gemini key `watch` can upload the video to Google: only do that if the user says yes. Downloading needs yt-dlp. If the site refuses, ask for a screen recording instead.
+**A video with design tips** (a reel, a talk): the words matter as much as the picture. Read the subtitles from the stills, write each tip down as a rule, and check it against this app before you use it. Tips are made to impress in ten seconds: a button that follows the mouse suits a landing page and annoys in a tool.
+
+**A YouTube link, a long video, or one where someone talks:** use the `watch` helper first (missing? `install.mjs --only video` brings it, so do not send the user to install anything) to find the useful minutes, with `--engine local`. Its frames are at most two a second, which is fine for layout and useless for timing an animation. For timing, cut that part out and run `motion.mjs` on it. With a Gemini key `watch` can upload the video to Google: only do that if the user says yes. Downloading needs yt-dlp. If the site refuses, ask for a screen recording instead.
 
 **Low frame rate:** the report says so. Then treat lengths as rough and use the values from `emil/animate` instead.
 

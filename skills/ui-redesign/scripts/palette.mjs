@@ -43,6 +43,7 @@ function hexOf(L, C, H) {
 }
 const lum = (hex) => { const [r, g, b] = hexToRgb(hex).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+const STRONG = 0.11 // the least color strength of a mark; below this green, amber and red look washed out
 const hueGap = (a, b) => Math.abs(((a - b + 540) % 360) - 180)
 const hueName = ({ L, C, H }) => C < 0.03 ? (L > 0.97 ? 'white' : L < 0.2 ? 'black' : 'grey') : [[20, 'pink red'], [40, 'red'], [70, 'orange'], [100, 'amber'], [120, 'yellow'], [160, 'green'], [200, 'teal'], [225, 'petrol or cyan'], [240, 'sky blue'], [275, 'blue'], [300, 'violet'], [330, 'purple'], [360, 'pink']].find(([h]) => H < h)[1]
 function die(m) { console.error(`ERROR: ${m}`); process.exit(1) }
@@ -208,6 +209,19 @@ function build() {
       return [m([r, g, bl]), m([0.367322 * r + 0.860646 * g - 0.227968 * bl, 0.280085 * r + 0.672501 * g + 0.047413 * bl, -0.01182 * r + 0.04294 * g + 0.968881 * bl]), m([0.152286 * r + 1.052583 * g - 0.204868 * bl, 0.114503 * r + 0.786281 * g + 0.099216 * bl, -0.003882 * r - 0.048116 * g + 1.051998 * bl])]
     }
     const far = (p, q) => { const x = see(p), y = see(q); return Math.min(...x.map((u, i) => Math.hypot(u[0] - y[i][0], u[1] - y[i][1], u[2] - y[i][2]))) }
+    // Marks: the dots, rings, bars and thin lines of a status. Text colors look dull there, so these are as strong as
+    // the screen allows, and chosen together so that they stay apart for color-blind people too.
+    const grounds = [t['bg-page'], t['bg-surface'], t['bg-subtle'], t['bg-hover']]
+    const marks = (hues) => hues.flatMap((H) => (dark ? [0.62, 0.66, 0.7, 0.74, 0.78, 0.82] : [0.46, 0.5, 0.54, 0.58, 0.62, 0.66]).map((L) => hexOf(L, dark ? 0.17 : 0.2, H))).filter((x) => grounds.every((g) => contrast(x, g) >= 3) && lch(x).C >= STRONG)
+    let best = { score: -1 }
+    for (const s of marks([145, 152, 160, 168])) for (const w of marks([50, 57, 64, 72, 80])) for (const d of marks([18, 24, 28])) {
+      const apart = Math.min(far(s, w), far(w, d), far(s, d))
+      const score = Math.min(apart, 0.14) + 0.25 * Math.min(lch(s).C, lch(w).C, lch(d).C)
+      if (score > best.score) best = { score, apart, s, w, d }
+    }
+    t['success-mark'] = best.s; t['warning-mark'] = best.w; t['danger-mark'] = best.d
+    t['info-mark'] = marks([245, 255])[0]
+    if (best.apart < 0.08) notes.push(`${dark ? 'Dark' : 'Light'} theme: success, warning and danger look alike to some color-blind people (distance ${best.apart.toFixed(2)}). Give each its own shape or word.`)
     const pool = []
     for (const L of dark ? [0.6, 0.68, 0.76, 0.84] : [0.42, 0.5, 0.58, 0.65]) for (let H = 0; H < 360; H += 15) { const x = hexOf(L, 0.13, H); if (contrast(x, t['bg-surface']) >= 3) pool.push(x) }
     const chart = [mono ? hexOf(dark ? 0.7 : 0.52, 0.13, 255) : contrast(t.accent, t['bg-surface']) >= 3 ? t.accent : t['accent-text']]
@@ -226,7 +240,7 @@ function build() {
     for (const g of ['accent', 'accent-hover', 'accent-press']) add('on-accent', g, 4.5)
     add('accent-text', 'accent-subtle', 4.5); add('text', 'accent-subtle', 4.5)
     add('border-control', 'bg-surface', 3); add('focus', 'bg-page', 3); add('focus', 'bg-surface', 3)
-    for (const n of ['success', 'warning', 'danger', 'info']) { add(`on-${n}`, n, 4.5); add(`${n}-text`, `${n}-subtle`, 4.5); add(`${n}-text`, 'bg-surface', 4.5); add(`${n}-text`, 'bg-hover', 4.5) }
+    for (const n of ['success', 'warning', 'danger', 'info']) { add(`on-${n}`, n, 4.5); add(`${n}-text`, `${n}-subtle`, 4.5); add(`${n}-text`, 'bg-surface', 4.5); add(`${n}-text`, 'bg-hover', 4.5); for (const g of ['bg-page', 'bg-surface', 'bg-subtle', 'bg-hover']) add(`${n}-mark`, g, 3) }
     for (let i = 1; i <= 5; i++) add(`chart-${i}`, 'bg-surface', 3)
     return p
   }
@@ -255,7 +269,7 @@ function build() {
 
 function preview(css, light, dark, notes) {
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
-  const names = ['accent', 'accent-subtle', 'accent-text', 'bg-page', 'bg-subtle', 'border', 'text-muted', 'text', 'success', 'warning', 'danger']
+  const names = ['accent', 'accent-subtle', 'accent-text', 'bg-page', 'bg-subtle', 'border', 'text-muted', 'text', 'success-mark', 'warning-mark', 'danger-mark']
   const pane = (cls, t, title) => `<section class="pane ${cls}"><h2>${title}</h2>
 <div class="app"><nav><b>App name</b><a class="on">Overview</a><a>Contacts</a><a>Messages</a><a>Settings</a></nav>
 <div class="main"><div class="row between"><h3>Overview</h3><div class="row"><button class="plain">Export</button><button class="main-btn">Add contact</button></div></div>
@@ -265,6 +279,7 @@ function preview(css, light, dark, notes) {
 <tr><td>Example contact A</td><td><span class="tag success">Replied</span></td><td class="n">1,240</td></tr>
 <tr class="sel"><td>Example contact B</td><td><span class="tag warning">Waiting</span></td><td class="n">860</td></tr>
 <tr><td>Example contact C</td><td><span class="tag danger">Bounced</span></td><td class="n">95</td></tr></table>
+<div class="marks">${[['success', 82], ['warning', 55], ['danger', 24]].map(([n, v]) => `<div><svg viewBox="0 0 36 36" width="40" height="40" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--${n}-mark)" stroke-width="3" stroke-dasharray="${v * 0.942} 95" transform="rotate(-90 18 18)"/></svg><span>${v}%<i style="background:var(--${n}-mark)"></i></span></div>`).join('')}</div>
 <p class="note"><b aria-hidden="true">!</b>A problem is written in the text color. Only its sign is red.</p>
 <p class="muted">Muted text looks like this. <a class="link">A link looks like this</a>.</p></div></div>
 <div class="sw">${names.map((n) => `<div><i style="background:${t[n]}"></i><span>${n}<br>${t[n]}</span></div>`).join('')}</div></section>`
@@ -276,7 +291,7 @@ ${css}
 .main{padding:20px;display:grid;gap:16px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}button{font:inherit;font-weight:500;padding:7px 12px;border-radius:8px;border:1px solid transparent}.main-btn{background:var(--accent);color:var(--on-accent)}.main-btn:hover{background:var(--accent-hover)}.main-btn:active{background:var(--accent-press)}.plain{background:var(--bg-surface);color:var(--text);border-color:var(--border-control)}.plain:hover{background:var(--bg-hover)}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 label{display:grid;gap:4px;font-weight:500}input{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--border-control);background:var(--bg-surface);color:var(--text)}input::placeholder{color:var(--text-muted)}
 .chart{height:96px;display:flex;gap:6px;align-items:end}.chart i{flex:1;border-radius:4px 4px 0 0}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border)}th{font-weight:500;color:var(--text-muted)}.n{text-align:right;font-variant-numeric:tabular-nums}.sel{background:var(--accent-subtle)}
-.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;border:1px solid var(--border);font-weight:500}.tag::before{content:"";width:7px;height:7px;border-radius:50%}${['success', 'warning', 'danger'].map((n) => `.${n}::before{background:var(--${n})}`).join('')}.note{margin:0;padding:10px 12px;border-radius:8px;background:var(--bg-subtle)}.note b{color:var(--danger-text);margin-right:6px}.muted{color:var(--text-muted);margin:0}.link{color:var(--accent-text);text-decoration:underline}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;border:1px solid var(--border);font-weight:500}.tag::before{content:"";width:7px;height:7px;border-radius:50%}${['success', 'warning', 'danger'].map((n) => `.${n}::before{background:var(--${n}-mark)}`).join('')}.note{margin:0;padding:10px 12px;border-radius:8px;background:var(--bg-subtle)}.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.marks div{display:flex;gap:10px;align-items:center;font-weight:500}.marks span{flex:1}.marks i{display:block;height:2px;margin-top:4px}.note b{color:var(--danger-mark);margin-right:6px}.muted{color:var(--text-muted);margin:0}.link{color:var(--accent-text);text-decoration:underline}
 .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:20px}.sw div{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.35}.sw i{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);flex:none}.notes{padding:20px 24px;background:#fff;color:#222;margin:0}
 </style><div class="wrap">${pane('', light, 'Light')}${dark ? pane('dark', dark, 'Dark') : ''}</div>${notes.length ? `<ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</html>`
 }

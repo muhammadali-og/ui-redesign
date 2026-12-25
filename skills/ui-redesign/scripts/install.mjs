@@ -143,8 +143,8 @@ function report() {
   const how = (win, mac, linux) => (WIN ? win : process.platform === 'darwin' ? mac : linux)
   const lines = []
   console.log(`\nKit folder: ${KIT}`)
-  for (const e of lock.skills) lines.push([e.id, inKit(e), inKit(e) ? `${e.repo}${record.skills[e.id]?.tested ? '' : ' (not the tested version)'}` : 'missing', e.group])
-  for (const e of lock.npm) lines.push([e.id, npmIn(e), npmIn(e) ? e.packages[0] : 'missing', e.group])
+  for (const e of lock.skills) lines.push([e.id, inKit(e), inKit(e) ? `${e.job} (${e.repo})${record.skills[e.id]?.tested ? '' : ' (not the tested version)'}` : 'missing', e.group])
+  for (const e of lock.npm) lines.push([e.id, npmIn(e), npmIn(e) ? `${e.job} (${e.packages[0]})` : 'missing', e.group])
   for (const [id, ok, text, group] of lines) console.log(`  ${ok ? 'ok  ' : 'MISS'} ${id.padEnd(16)} ${text}  [${group}]`)
   console.log('\nPrograms on this computer:')
   console.log(`  ${browser ? 'ok  ' : 'MISS'} browser          ${browser ? basename(browser) : 'needs Edge or Chrome to look at the app'}`)

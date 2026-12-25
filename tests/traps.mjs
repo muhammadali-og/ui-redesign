@@ -12,6 +12,13 @@ const PAGES = {
   '/scroller': page('<main style="height:100vh;overflow:auto"><div style="width:900px;height:20px">wide</div></main>'),
   '/keys': page('<iframe srcdoc="<button>a</button><button>b</button>" title="Frame"></iframe><x-y></x-y><button id="last" style="outline:none">Last</button><script>customElements.define("x-y",class extends HTMLElement{connectedCallback(){this.attachShadow({mode:"open"}).innerHTML="<button>one</button><button>two</button>"}})</script>'),
   '/late': page('<button id="b">Open</button><div id="d" style="width:100px;height:100px;background:#06c;transform:translateX(0)"></div><script>b.onclick=()=>setTimeout(()=>d.animate([{transform:"translateX(0)"},{transform:"translateX(300px)"}],400),600)</script>'),
+  // Sorting by the second column has always crashed, the menu asks a page that fails, and two buttons would change data.
+  '/table': page(`<a href="/linked">Next page</a><a href="/logout">Leave</a><button id="v" aria-haspopup="menu">View</button><div id="menu" role="menu" hidden><button role="menuitem">Old ones</button></div><button id="d">Delete all</button><button id="s">Start</button><table><thead><tr><th><button id="n">Name</button></th><th><button id="w">Worth</button></th></tr></thead><tbody><tr><td>A row that is long enough</td><td>1</td></tr></tbody></table><script>v.onclick=()=>menu.hidden=!menu.hidden;menu.onclick=()=>fetch("/broken");w.onclick=()=>{throw new Error("cannot sort")};d.onclick=s.onclick=()=>fetch("/start",{method:"POST"}).then((r)=>r.json())</script>`),
+  '/linked': page('<select id="s" aria-label="Show"><option>All</option><option>Mine</option></select><p>Enough words to be a page</p><a href="/noisy">Payments</a><a href="/items/1/destroy">Bin it</a><a href="/items/2">Delete</a><script>s.onchange=()=>{throw new Error("cannot show "+s.value)}</script>'),
+  '/noisy': page('<p>This page reports each visit</p><script>fetch("/visit",{method:"POST"}).catch(()=>{});setTimeout(()=>{throw new Error("broken from the start")},50)</script>'),
+  '/long': page(`<p style="white-space:nowrap">${'one long line '.repeat(20)}</p>`),
+  '/wide': page('<div class="wrap"><nav class="tabs" style="width:700px;height:20px">Many tabs</nav></div>'),
+  '/script-move': page('<button id="b">Open</button><div id="d" style="width:100px;height:100px;background:#06c"></div><script>b.onclick=()=>{let i=0;const go=()=>{d.style.marginLeft=(i+=6)+"px";if(i<300)requestAnimationFrame(go)};go()}</script>'),
   '/busy': page('<button id="b">Open</button><div id="d" style="width:100px;height:100px;background:#06c;position:relative;left:0"></div><script>b.onclick=()=>{d.animate([{left:0},{left:"300px"}],600);setTimeout(()=>{const t=performance.now();while(performance.now()-t<250);},150)}</script>'),
 }
 
@@ -20,7 +27,8 @@ export function startTraps() {
   const server = createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://x')
     if (req.method !== 'GET') { wrote.push(`${req.method} ${pathname}`); res.end('{}'); return }
-    res.writeHead(PAGES[pathname] ? 200 : 404, { 'content-type': 'text/html' })
+    if (/^\/(logout|items)/.test(pathname)) wrote.push(`GET ${pathname}`)
+    res.writeHead(pathname === '/broken' ? 500 : PAGES[pathname] ? 200 : 404, { 'content-type': 'text/html' })
     res.end(PAGES[pathname] || 'no')
   })
   server.on('upgrade', (req, socket) => {

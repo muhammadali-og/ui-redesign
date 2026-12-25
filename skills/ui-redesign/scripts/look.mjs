@@ -7,6 +7,9 @@
 //   node look.mjs feel  <pages.json> <out folder>    each move: what animates, how long, dropped frames, a slow-motion strip
 //   node look.mjs tasks <pages.json> --save before-tasks.json      does the main tasks and writes down what the app sent,
 //   node look.mjs tasks <pages.json> --compare before-tasks.json   downloaded and stored; later: is it still the same?
+//   node look.mjs sweep <pages.json> --save before-sweep.json      follows the links and presses every tab, sort, filter,
+//   node look.mjs sweep <pages.json> --compare before-sweep.json   menu and export; lists errors, old and new apart
+//   node look.mjs seen  <COVERAGE.md> <folder with pictures>       which rows have no picture, which pictures no row
 //   node look.mjs pair  <before folder> <after folder> <out.jpg>    the same screens side by side
 //
 //   --widths 1440,390   --themes light,dark   --only home,contacts   --full (whole page, not just the first screen)
@@ -29,14 +32,14 @@ const list = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : (argv[i +
 const opt = (n) => { const i = argv.indexOf(n); return i < 0 ? null : argv[i + 1] || die(`${n} needs a file name`) }
 for (const a of argv) if (a.startsWith('--') && ![...NEEDS_VALUE, '--full', '--reduced'].includes(a)) die(`unknown option ${a}`)
 
-const MODES = { login, shots, check, feel, tasks, pair }
-if (!MODES[mode]) { console.error('Usage: node look.mjs login|shots|check|feel|tasks <pages.json> [out folder] | pair <before> <after> <out.jpg>'); process.exit(1) }
+const MODES = { login, shots, check, feel, tasks, sweep, seen, pair }
+if (!MODES[mode]) { console.error('Usage: node look.mjs login|shots|check|feel|tasks|sweep <pages.json> [out folder] | seen <COVERAGE.md> <pictures> | pair <before> <after> <out.jpg>'); process.exit(1) }
 
 const WIDTHS = list('--widths', mode === 'shots' ? ['1440', '390'] : ['1440']).map(Number)
 const THEMES = list('--themes', ['light'])
 const ONLY = list('--only', null)
 if (WIDTHS.some((w) => !(w >= 200))) die('--widths takes numbers, for example 1440,390')
-if (['check', 'feel', 'tasks'].includes(mode) && WIDTHS.length > 1) die(`${mode} takes one width${mode === 'check' ? '; it tries phone widths by itself' : ''}`)
+if (['feel', 'tasks', 'sweep'].includes(mode) && WIDTHS.length > 1) die(`${mode} takes one width`)
 if (THEMES.some((t) => !['light', 'dark'].includes(t))) die('--themes takes light, dark or both')
 const heightFor = (w) => (w < 500 ? 844 : w < 1000 ? 1024 : w <= 1366 ? 768 : w <= 1500 ? 900 : 1080)
 
@@ -44,7 +47,7 @@ let file, conf, state
 if (mode === 'shots' && /\.html?$/i.test(plain[0] || '')) {
   file = need(plain[0]); state = ''
   conf = { base: 'file://', pages: { [basename(file).replace(/\.html?$/i, '')]: pathToFileURL(file).href } }
-} else if (mode !== 'pair') {
+} else if (!['pair', 'seen'].includes(mode)) {
   file = need(plain[0])
   try { conf = JSON.parse(readFileSync(file, 'utf8')) } catch (e) { die(`${basename(file)} is not valid JSON: ${e.message}`) }
   if (!/^https?:\/\//.test(conf.base || '')) die('pages.json needs "base", for example "http://localhost:3000"')
@@ -59,14 +62,14 @@ const pick = (o, what) => {
 
 const steps = (x) => [].concat(x ?? []) // one step may be written without a list
 const address = (path) => new URL(/^[a-z]+:\/\//i.test(path) ? path : conf.base.replace(/\/+$/, '') + '/' + path.replace(/^\/+/, ''))
-const writes = () => conf.writes === true
+const writes = () => conf.writes === true && mode !== 'sweep' // a sweep presses things nobody chose
 // "allow" is for a POST that only reads. The path must be the same, and a GraphQL change is never let through.
 const onlyReads = (r) => r.method() === 'POST' && steps(conf.allow).includes(new URL(r.url()).pathname) && !/\bmutation\b|persistedQuery/.test(r.postData() || '')
 
 const blocked = new Set(), live = new Set()
 async function context(browser, { width, theme = 'light', reducedMotion = 'no-preference', page = {} }) {
   const c = await browser.newContext({
-    storageState: existsSync(state) ? state : undefined, viewport: { width, height: heightFor(width) }, colorScheme: theme,
+    storageState: existsSync(state) && !page.signedOut ? state : undefined, viewport: { width, height: heightFor(width) }, colorScheme: theme,
     reducedMotion, isMobile: width < 500, hasTouch: width < 500,
     serviceWorkers: writes() ? 'allow' : 'block', // a service worker sends requests that cannot be stopped here
     bypassCSP: mode === 'check', // or a strict page refuses the style that the keyboard check needs
@@ -89,7 +92,7 @@ async function context(browser, { width, theme = 'light', reducedMotion = 'no-pr
   return c
 }
 function sayBlocked() {
-  if (blocked.size) console.log(`\nBlocked because it could change data: ${[...blocked].join(', ')}\n"Failed to fetch" errors on those pages are left out, because the blocking causes them. If one of these only reads (a search) or renews the sign-in, add its exact path to "allow". With throwaway data, set "writes": true.`)
+  if (blocked.size) console.log(`\nBlocked because it could change data: ${[...blocked].join(', ')}\n"Failed to fetch" errors on those pages are left out, because the blocking causes them. If one of these only reads (a search) or renews the sign-in, add its exact path to "allow".${mode === 'sweep' ? '' : ' With throwaway data, set "writes": true.'}`)
   if (live.size && !writes()) console.log(`\nNOT blocked, because it is a live connection: ${[...live].join(', ')}\nIf the app sends its actions this way, a click here really does what it says. Use test data only.`)
 }
 
@@ -127,7 +130,7 @@ async function visit(c, page, path = page.path) {
   let stopped = false
   const add = (t) => { if (!/ERR_BLOCKED_BY_CLIENT/.test(t) && !wrong.includes(t)) wrong.push(t) }
   p.on('requestfailed', (r) => { if (/BLOCKED_BY_CLIENT/.test(r.failure()?.errorText)) stopped = true })
-  p.on('websocket', (w) => { const u = new URL(w.url()); if (!/hmr|sockjs-node|livereload|[?&]token=/i.test(u.href)) live.add(u.host + u.pathname) })
+  p.on('websocket', (w) => { const u = new URL(w.url()); if (!/hmr|sockjs-node|livereload/i.test(u.href) && !(u.pathname.endsWith('/') && u.searchParams.has('token'))) live.add(u.host + u.pathname) })
   p.on('pageerror', (e) => add(`script error: ${e.message.split('\n')[0].slice(0, 160)}`))
   p.on('console', (m) => m.type() === 'error' && add(`console: ${m.text().split('\n')[0].slice(0, 160)}`))
   const url = address(path)
@@ -144,7 +147,16 @@ async function visit(c, page, path = page.path) {
 const tooWide = (p) => p.evaluate(() => {
   const page = document.documentElement.scrollWidth - document.documentElement.clientWidth
   const main = [...document.querySelectorAll('body *')].filter((e) => e.clientWidth > innerWidth * 0.6 && e.clientHeight > innerHeight * 0.6 && /auto|scroll/.test(getComputedStyle(e).overflowX)).map((e) => e.scrollWidth - e.clientWidth)
-  return { page, main: Math.max(0, ...main) }
+  // The innermost thing that sticks out, unless a box around it cuts it off or scrolls.
+  let out = null
+  if (page > 0) for (const e of document.querySelectorAll('body *')) {
+    if (e.getBoundingClientRect().right <= document.documentElement.clientWidth + 1 || (out && !out.contains(e))) continue
+    let n = e.parentElement
+    while (n && n !== document.body && getComputedStyle(n).overflowX === 'visible') n = n.parentElement
+    if (!n || n === document.body) out = e
+  }
+  const name = out && `${out.tagName.toLowerCase()}${out.id ? `#${out.id}` : out.classList[0] ? `.${out.classList[0]}` : ''}${out.innerText?.trim() ? ` "${out.innerText.trim().split('\n')[0].slice(0, 30)}"` : ''}`
+  return { page, main: Math.max(0, ...main), out: name ? `, because of ${name}` : '' }
 })
 const SIDEWAYS = 'too wide inside its main area, which scrolls sideways: fine for a board or a wide table, wrong for the rest'
 
@@ -198,7 +210,7 @@ async function shots() {
       const { p, wrong } = await visit(c, page)
       for (const s of steps(page.click)) { await step(p, s); await settle(p) }
       const over = await tooWide(p), full = argv.includes('--full') || !!page.full
-      if (over.page > 0) problems.push(`${name}: ${over.page}px too wide, so the page scrolls sideways`)
+      if (over.page > 0) problems.push(`${name}: ${over.page}px too wide, so the page scrolls sideways${over.out}`)
       else if (over.main > 1) problems.push(`${name}: ${over.main}px ${SIDEWAYS}`)
       if (full) { // apps that scroll inside a box: make the window tall enough for it
         const rest = await p.evaluate(() => Math.max(0, ...[...document.querySelectorAll('body *')].filter((e) => e.clientHeight > innerHeight * 0.6 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.scrollHeight - e.clientHeight)))
@@ -281,12 +293,15 @@ async function check() {
         for (const w of bad) note(fix, w, where)
         if (!all) note(look, `more than ${TABS} controls: only the first ${TABS} were tried with the keyboard`, where)
       }
-      for (const w of [390, 320]) {
-        await p.setViewportSize({ width: w, height: 844 })
+      let last = null
+      for (const w of [...new Set([...WIDTHS, 390, 320])].sort((a, b) => b - a)) {
+        await p.setViewportSize({ width: w, height: heightFor(w) })
         await p.waitForTimeout(300)
         const over = await tooWide(p)
-        if (over.page > 0) { note(fix, `${over.page}px too wide at ${w}px, so the page scrolls sideways`, where); break }
-        if (over.main > 1) { note(look, `at ${w}px it is ${over.main}px ${SIDEWAYS}`, where); break }
+        if (over.page > 0 && over.out !== last) note(fix, `${over.page}px too wide at ${w}px, so the page scrolls sideways${over.out}`, where)
+        else if (over.main > 1 && last !== 'main') { note(look, `at ${w}px it is ${over.main}px ${SIDEWAYS}`, where); last = 'main'; continue }
+        if (over.page > 0) last = over.out
+        if (w > 390 && w !== WIDTHS[0]) (await p.evaluate(signs)).found.filter((f) => /cut off|text field/.test(f)).forEach((f) => note(look, `at ${w}px: ${f}`, where))
       }
       wrong().forEach((w) => note(fix, w, where))
       done++
@@ -295,7 +310,7 @@ async function check() {
   })
   await browser.close()
   const print = (title, m) => { if (m.size) console.log(`\n${title}\n${[...m].map(([k, v]) => `  - ${k}\n      on ${[...v].join(', ')}${spots.has(k) ? `; ${spots.get(k).length} places, such as ${[...new Set(spots.get(k))].slice(0, 2).join(' and ')}` : ''}`).join('\n')}`) }
-  console.log(`${done} of ${total} pages checked at ${WIDTHS[0]}px.`)
+  console.log(`${done} of ${total} pages checked at ${WIDTHS[0]}px, and for things that stick out at ${[...new Set([...WIDTHS, 390, 320])].join(', ')}px.`)
   print('To fix', fix)
   print('To look at (signs of a generic look; a reason can make each of them right)', look)
   const s = [...sizes].sort((a, b) => parseFloat(a[0]) - parseFloat(b[0]))
@@ -414,8 +429,9 @@ async function feel() {
       const ms = Math.max(0, ...anims.map((a) => a.end)), late = Math.max(0, ...anims.map((a) => a.at))
       const drew = await open().then((p) => strip(browser, c, p, m, ms + late, out)).then(() => true, () => false)
       const heavy = [...new Set(anims.flatMap((a) => a.props).filter((x) => LAYOUT.test(x)))]
-      lines.push(`  ${m.name}\n      ${mid.reloaded ? 'the browser loaded a new page, so the animations on it could not be read: look at the strip' : anims.length ? `${ms} ms in all; ${[...new Set(anims.map((a) => `${a.props.join('+') || a.name} ${a.dur} ms`))].slice(0, 6).join(', ')}` : mid.drawn > 6 ? `no CSS animation, but ${mid.drawn} frames were drawn: moved by script, or by loading` : 'NOTHING MOVES: right for typing, sorting and filtering, wrong if a panel, menu or page should come from somewhere'}${anims.length || mid.drawn > 6 ? `\n      first change after ${mid.wait} ms${mid.begins > 100 ? `, the animation itself after ${mid.begins} ms` : ''}, longest pause ${mid.pause} ms, about ${mid.missed}% of frames missed${mid.busy ? `, page busy for up to ${mid.busy} ms at a time` : ''}` : ''}${runs.length < 3 ? `\n      measured ${runs.length} time(s) only, because it could not be repeated on this data` : ''}\n      ${drew ? `${m.name}.jpg` : 'no strip: the move could not be repeated'}`)
+      lines.push(`  ${m.name}\n      ${mid.reloaded ? 'the browser loaded a new page, so the animations on it could not be read: look at the strip' : anims.length ? `${ms} ms in all; ${[...new Set(anims.map((a) => `${a.props.join('+') || a.name} ${a.dur} ms`))].slice(0, 6).join(', ')}` : mid.drawn > 6 ? `no CSS animation, but ${mid.drawn} frames were drawn: moved by script, or by loading` : 'NOTHING MOVES: right for typing and filtering, wrong if a panel, menu or page should come from somewhere'}${anims.length || mid.drawn > 6 ? `\n      first change after ${mid.wait} ms${mid.begins > 100 ? `, the animation itself after ${mid.begins} ms` : ''}, longest pause ${mid.pause} ms, about ${mid.missed}% of frames missed${mid.busy ? `, page busy for up to ${mid.busy} ms at a time` : ''}` : ''}${runs.length < 3 ? `\n      measured ${runs.length} time(s) only, because it could not be repeated on this data` : ''}\n      ${drew ? `${m.name}.jpg` : 'no strip: the move could not be repeated'}`)
       const still = [...new Set(anims.flatMap((a) => a.props).filter((x) => !/opacity|color|fill|stroke|shadow/i.test(x)))]
+      if (reduced && !anims.length && !mid.reloaded && mid.drawn > 12) warn.push(`${m.name}: ${mid.drawn} frames were drawn with reduced motion. Something still moves, a script or an endless animation such as a spinner: look at the strip`)
       if (reduced && still.length) warn.push(`${m.name}: still moves with reduced motion (${still.join(', ')})`)
       if (heavy.length) warn.push(`${m.name}: animates ${heavy.join(', ')}, which makes the browser lay out the page for every frame. Use transform and opacity.`)
       if (mid.pause > 100) warn.push(`${m.name}: stands still for ${mid.pause} ms in the middle. The page is working on something else at that moment.`)
@@ -566,6 +582,124 @@ async function tasks() {
   if (failed.length) console.log(`\n${failed.join('\n')}`)
   sayBlocked()
   process.exitCode = different || failed.length ? 2 : 0
+}
+
+// ---- sweep ----
+// Presses what a person would press while looking around, to find what is broken before and after. Requests that write are
+// always blocked here, and what sounds like leaving, sending or deleting is not pressed at all.
+const GONE = 'log[ _-]?out|sign[ _-]?out|delete|destroy|remove|unsubscribe|disconnect|revoke|cancel (plan|subscription)'
+const NOLINK = new RegExp(`\\b(${GONE})\\b`, 'i'), NEVER = new RegExp(`\\b(${GONE}|send|pay|buy|order now|publish|invite|reset)\\b`, 'i')
+async function sweep() {
+  const [save, compare] = [opt('--save'), opt('--compare')]
+  const old = compare && JSON.parse(readFileSync(need(compare), 'utf8'))
+  const PAGES = 60, EACH = 40, root = new URL(conf.base).pathname.replace(/\/$/, '')
+  const inApp = (u) => (u.startsWith(root) ? u.slice(root.length) : u) || '/'
+  const shape = (u) => { const [, path, hash = ''] = u.match(/^([^?#]*)(?:\?[^#]*)?(#!?\/[^?]*)?/); return ((path.replace(/\/$/, '') || '/') + hash).replace(/\/(\d+|[\da-f-]{16,})(?=\/|$)/gi, '/:id') }
+  const known = new Set(), errors = new Map(), skipped = new Set(), long = new Set()
+  let queue = pick(conf.pages, 'pages').filter((x) => !x.fake && !x.signedOut).map((x) => ({ path: x.path, expect: x.expect, listed: true })), pages = 0, pressed = 0
+  const browser = await openBrowser()
+  const one = async (page) => {
+    const here = shape(page.path), c = await context(browser, { width: WIDTHS[0], theme: THEMES[0] })
+    let doing = 'opening', open = 0, stopped = false, heard = new Set()
+    const note = (t) => { const k = `${here} ${t}`.replace(/\d+/g, 'N'); if (!errors.has(k)) errors.set(k, `${here}, ${doing}: ${t}`) }
+    c.on('request', () => open++)
+    c.on('requestfinished', () => open--)
+    c.on('requestfailed', (r) => { open--; if (blocked.has(`${r.method()} ${new URL(r.url()).pathname}`)) stopped = true })
+    const failed = []
+    c.on('response', (r) => { const u = new URL(r.url()); if (r.status() >= 400 && u.origin === new URL(conf.base).origin && !steps(page.expect).some((x) => String(r.status()).includes(x))) failed.push(`the server answered ${r.status()} to ${r.request().method()} ${shape(u.pathname)}`) })
+    const quiet = async (p) => { await p.waitForTimeout(150); for (let i = 0; i < 25 && open > 0; i++) await p.waitForTimeout(100) }
+    try {
+      const { p, wrong } = await visit(c, page)
+      const listen = () => {
+        const now = [...wrong().filter((w) => !/Failed to load resource/.test(w) && (page.listed || !/^ended up on/.test(w)) && !/^the server answered \d+$/.test(w)), ...failed.splice(0)].filter((w) => !heard.has(w))
+        now.forEach((w) => { heard.add(w); note(w + (stopped ? ' (a request was blocked just then, which may be the reason)' : '')) })
+        return now.length > 0
+      }
+      listen()
+      p.on('dialog', (d) => d.dismiss().catch(() => {}))
+      c.on('page', (tab) => tab.close().catch(() => {}))
+      const links = await p.evaluate(() => [...document.querySelectorAll('a[href]')].filter((a) => a.origin === location.origin && !a.hasAttribute('download') && !a.closest('tbody tr:not(:first-child)')).map((a) => [a.pathname + a.search + (/^#!?\//.test(a.hash) ? a.hash : ''), (a.ariaLabel || a.innerText || a.title).trim().slice(0, 40)]))
+      for (const [l, name] of links) NOLINK.test(`${l} ${name}`) ? skipped.add(name || l) : queue.push({ path: inApp(l) })
+      const home = p.url(), tried = []
+      for (let i = 0; ; i++) {
+        // Looked up again each time, because a press can redraw the page or open a menu with new things in it.
+        const next = await p.evaluate(({ tried, live }) => {
+          document.querySelectorAll('[data-sweep]').forEach((e) => e.removeAttribute('data-sweep'))
+          const calm = '[role=tab],th,[role=columnheader],th button,summary,select,[aria-haspopup],[aria-expanded]'
+          for (const e of document.querySelectorAll(live ? calm : `${calm},[role^=menuitem],[role=option],button,[role=button],a[download]`)) {
+            const r = e.getBoundingClientRect()
+            if (!r.width || !r.height || e.disabled || (e.form && e.type === 'submit') || e.closest('tbody tr:not(:first-child)')) continue
+            if (e.matches('th,[role=columnheader]') && (e.querySelector('button') || (!e.ariaSort && getComputedStyle(e).cursor !== 'pointer'))) continue
+            const name = String(e.ariaLabel || e.innerText || e.title || e.id || e.name || 'no name').trim().split('\n')[0].slice(0, 40), key = `${e.tagName} ${name.replace(/\d+/g, 'N')}`
+            if (tried.includes(key)) continue
+            e.setAttribute('data-sweep', '')
+            return { key, name, says: `${name} ${e.innerText} ${e.title} ${e.getAttribute('href') || ''}`, values: e.tagName === 'SELECT' ? [...e.options].filter((o) => !o.disabled).slice(0, 5).map((o) => o.value) : null }
+          }
+        }, { tried, live: live.size > 0 })
+        if (!next) break
+        if (i >= EACH) { long.add(here); break }
+        tried.push(next.key)
+        if (NEVER.test(next.says)) { skipped.add(next.name); continue }
+        doing = `pressing "${next.name}"`; stopped = false
+        const it = p.locator('[data-sweep]')
+        const press = () => next.values ? next.values.reduce((q, v) => q.then(async () => { await it.selectOption(v, { timeout: 1500 }); await quiet(p) }), Promise.resolve()) : it.click({ timeout: 1500 })
+        try { await press().catch(async () => { await p.keyboard.press('Escape'); await press() }); pressed++ } catch { skipped.add(next.name); continue }
+        await quiet(p)
+        const broke = listen()
+        const blank = !stopped && await p.evaluate(() => document.body.innerText.trim().length < 15 && !document.querySelector('canvas,video,iframe,img,svg')).catch(() => false)
+        if (blank) note('the page went blank')
+        const u = new URL(p.url()), to = inApp(u.pathname + u.search + u.hash)
+        const left = u.origin !== new URL(home).origin || shape(to) !== shape(inApp(home.slice(new URL(home).origin.length)))
+        if (left && u.origin === new URL(home).origin && !NOLINK.test(to)) queue.push({ path: to })
+        if (broke || blank || left || stopped) { await p.goto(home, { waitUntil: 'domcontentloaded' }); await settle(p); wrong().forEach((w) => heard.add(w)); failed.length = 0 }
+      }
+    } catch (e) { note(`NOT FINISHED, ${e.message.split('\n')[0]}`) }
+    await c.close()
+  }
+  while (queue.length && pages < PAGES) {
+    const now = []
+    for (const x of queue.splice(0)) {
+      const key = x.listed ? x.path : shape(x.path)
+      if (known.has(key) || known.has(shape(x.path)) && !x.listed) continue
+      known.add(key).add(shape(x.path)); now.push(x)
+    }
+    queue = now.splice(PAGES - pages)
+    pages += now.length
+    await lanes(now, one)
+  }
+  await browser.close()
+  console.log(`${pages} pages opened, ${pressed} things pressed.`)
+  if (queue.length) console.log(`NOT opened, more than ${PAGES} pages: ${queue.map((q) => q.path).join(', ')}`)
+  if (long.size) console.log(`Only the first ${EACH} controls were pressed on: ${[...long].join(', ')}`)
+  if (skipped.size) console.log(`Not pressed, so try them by hand on test data: ${[...skipped].slice(0, 40).join(', ')}`)
+  const all = [...errors], fresh = old ? all.filter(([k]) => !(k in old)) : all
+  const print = (title, l) => l.length && console.log(`\n${title}\n${l.map(([, v]) => `  - ${v}`).join('\n')}`)
+  print(old ? 'NEW, was not there before the redesign' : 'Errors', fresh)
+  if (old) { print('Old, was already there', all.filter(([k]) => k in old)); print('Gone since then', Object.entries(old).filter(([k]) => !errors.has(k))) }
+  if (!all.length) console.log('No errors.')
+  if (save) writeFileSync(save, JSON.stringify(Object.fromEntries(errors), null, 1))
+  sayBlocked()
+  if (fresh.length) process.exitCode = 2
+}
+
+// ---- seen ----
+async function seen() {
+  const md = readFileSync(need(plain[0]), 'utf8'), pics = readdirSync(need(plain[1])).filter((f) => /\.(png|jpe?g|webp)$/.test(f) && !/^(sheet|some)-/.test(f))
+  // Only tables with a column "Seen": small projects keep the roadmap in the same file.
+  const rows = md.split(/\r?\n(?![ \t]*\|)/).map((t) => t.split('\n').filter((l) => /^\s*\|/.test(l) && !/^[\s|:-]+$/.test(l))).filter((t) => /\|\s*Seen\s*\|/i.test(t[0])).flatMap((t) => t.slice(1))
+  if (!rows.length) die(`no table with a column "Seen" in ${basename(plain[0])}`)
+  const named = new Set(), bad = []
+  for (const r of rows) {
+    const got = [...r.matchAll(/[\w.-]+\.(?:png|jpe?g|webp)/g)].map((m) => m[0])
+    got.forEach((g) => named.add(g))
+    const gone = got.filter((g) => !pics.includes(g))
+    if (!got.length || gone.length) bad.push(`${r.split('|')[1].trim()}: ${got.length ? `${gone.join(', ')} does not exist` : 'no picture'}`)
+  }
+  console.log(`${rows.length - bad.length} of ${rows.length} rows have their picture.`)
+  if (bad.length) console.log(`  - ${bad.join('\n  - ')}`)
+  const spare = pics.filter((f) => !named.has(f))
+  if (spare.length) console.log(`Pictures that belong to no row: ${spare.join(', ')}`)
+  process.exitCode = bad.length ? 2 : 0
 }
 
 await MODES[mode]()

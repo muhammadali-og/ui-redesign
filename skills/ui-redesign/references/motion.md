@@ -12,7 +12,7 @@ This beats the helpers. Emil's skills would delete motion on menus, tabs, page c
 
 **They did not mention animations.** Follow `emil/animate` as it is.
 
-**Always instant:** typing, sorting, filtering, live updates, moving through items with the keyboard. And everything, when the system asks for reduced motion.
+**Always instant:** typing, filtering, live updates, moving through items with the keyboard. Sorting too, unless they asked for animations and the list is short (about 50 rows): then the rows glide to their new places in about 250 ms, so the eye can follow one. And everything, when the system asks for reduced motion.
 
 ## The motion list
 
@@ -29,12 +29,27 @@ Write it in `DESIGN.md`, one row for every kind of change the app has. "None" is
 | Fold or group opens | | | | |
 | Button pressed | | | | |
 | A figure, bar or chart appears | | | | |
-| Something added, removed or done | | | | |
+| Something added, removed or done, and undone | | | | |
+| Next and back between steps | | | | |
+| Rows change order, or are dragged | | | | |
 | Light to dark | | | | |
 
 Two or three curves and three or four lengths, as tokens. "From" says which reference it comes from, or "own".
 
-Remove what only decorates: endless pulses, cards that jump on hover, things that fly in from all sides.
+What makes the small ones feel right:
+
+- *Press:* shrinks to about 0.98 and springs back.
+- *Marker in tabs:* place and width change together.
+- *A figure that changes* counts to its new value, with `tabular-nums` so nothing jumps.
+- *A card that opens* grows from where it is, so people keep their place.
+- *Steps:* forward comes in from the right, back from the left.
+- *Drag:* the others make room while the item is still held.
+- *Changed my mind:* a second click turns the movement around from where it is now. It never waits, never jumps.
+- *Delete and undo:* the row leaves, and comes back to the same spot.
+- *An icon with two states* (menu and close, play and pause) turns into the other in up to 300 ms.
+- *A label that appears on hover* also appears on keyboard focus.
+
+Remove what only decorates: buttons that lean to the mouse and light that follows it (landing pages at most, never touch screens), endless pulses, cards that jump on hover, things that fly in from all sides.
 
 ## Make it smooth
 

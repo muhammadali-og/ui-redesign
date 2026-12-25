@@ -17,7 +17,7 @@ Stop and ask only when a choice would change what the app does, cost money, add 
 
 You will like your own work too much. After the lead screen (step 4) and at the end, give the pictures to a fresh subagent that has not seen the code or your reasoning. If you cannot start one, do the review yourself in a separate pass and say so. Give it this:
 
-> You are a demanding product designer. Look at these screens [paths], the references [paths] and DESIGN.md. The users are [who], and they come to do [what]. Do not be polite. List what is wrong, worst first, at most ten: where it is, what a user would trip over or find cheap, and the fix. Check:
+> You are a demanding product designer. Look at these screens [paths], the references [paths] and DESIGN.md. The users are [who], and they come to do [what]. First walk through these tasks, three for each main screen: [tasks]. For each, say where you would click, where you hesitate, and what you miss to decide. Do not be polite. List what is wrong, worst first, at most ten: where it is, what a user would trip over or find cheap, and the fix. Check:
 > - Is the most important thing first? Would you know that this is this product with the logo hidden?
 > - Do the screens contradict themselves? Two numbers for the same thing, a state that says "blocked" next to a list that says "working", a finish time on something that is paused.
 > - Are there dead ends? A greyed button without a reason, an empty result without a next step.
@@ -36,13 +36,14 @@ Its report is an opinion about pictures. Confirm each point in the code or on th
 - [ ] type check, lint, tests and build pass, or failed the same way before you started
 - [ ] `look.mjs tasks --compare .ui-redesign/before-tasks.json` says *same* for every main task, or the difference is explained
 - [ ] `look.mjs shots` at the user's own screen size, 1440, 768 and 390, in light and dark if both exist: every picture looked at, no error, nothing too wide; also one pixel below and above each width where the layout changes, with a side panel open
-- [ ] `look.mjs check` in light and dark: nothing left under "To fix", and every point under "To look at" fixed or explained
+- [ ] `look.mjs sweep --compare .ui-redesign/before-sweep.json`: nothing new
+- [ ] `look.mjs check` with `--widths 1440,1920,1024,768` in light and dark: nothing left under "To fix", and every point under "To look at" fixed or explained
 - [ ] everything reachable by keyboard, dialogs give the focus back to what opened them, and nothing covers the focused control
 - [ ] whatever can be dragged also works without dragging, and every target is at least 24 by 24 pixels
 - [ ] worst-case content tried (the catalog in `emil/break-ui`, faked as `looking.md` shows under "States"): long names, no data, thousands of rows, a missing picture, a server that is slow or answers with an error
 - [ ] `look.mjs feel` on every move of the motion list, once more with `--reduced`
 - [ ] `web-guidelines/references/command.md` run over the changed files (web)
-- [ ] no row of `COVERAGE.md` empty or *recolored*
+- [ ] every row of `COVERAGE.md` says what got better, and `look.mjs seen` finds a picture for each
 - [ ] the second pair of eyes has nothing serious left
 - [ ] `DESIGN.md` says what was really built
 

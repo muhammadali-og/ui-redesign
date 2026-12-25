@@ -1,12 +1,12 @@
 # UI redesign
 
-A skill for [Claude Code](https://claude.com/claude-code) that gives an app you already have a new look, better usability and real animations, without breaking what it does.
+**One skill for [Claude Code](https://claude.com/claude-code) that redesigns an app you already have: the look, the usability and the animations, without breaking what it does.**
 
-You bring a working app and, if you like, a logo and screen recordings of apps you enjoy. Claude studies them, plans the redesign, builds it on a safe copy, checks every screen in a real browser, and lets you try it. Your live app changes only when you say so.
+There are many good design skills. Finding them, installing each one and knowing which to trust when they disagree is work. This skill brings fourteen helpers along, says which one decides what, and adds what they lack: a safe copy, measured checks, and proof that everything still works.
 
-![The demo app before and after](docs/before-after.jpg)
+![The contacts page of the practice app before and after the redesign](docs/before-after-contacts.webp)
 
-*The demo app in `tests/demo`, redesigned by Claude with this skill in one go: no logo, no references, no corrections from a person. All names and numbers are made up.*
+*The practice app that comes with this skill, before and after. Same data, same functions. The new table puts name and city together, shows the status without colored pills, and offers the next step in the row. All names and numbers are made up.*
 
 ## Install
 
@@ -25,55 +25,88 @@ Then start it with `/ui-redesign:ui-redesign`, or just ask Claude to redesign yo
 
 Then start it with `/ui-redesign`. If the command does not show up, start a new session.
 
-You need [Node.js](https://nodejs.org) 18 or newer, and Chrome or Edge for web apps.
+You need [Node.js](https://nodejs.org) 18 or newer, and Chrome or Edge for web apps. The rest is fetched on the first run. If a job needs one more program, such as Python for the palette library, Claude tells you and gives you the command.
 
-## Use
+## How it goes
 
-1. Open your project in Claude Code and type the command. Claude starts your app as a test copy, takes pictures and finds the worst problems.
-2. Answer five questions: logo, colors, references, how close, how far. "You choose" is always a fine answer. Put your files in the `ui-references` folder Claude makes.
-3. Look at the sample and the plan, and say go.
-4. Try the finished copy, press everything, and say what you do not like. Plain words are enough.
-5. Say "switch it" when you are happy.
+| | You | Claude |
+| --- | --- | --- |
+| 1 | Open your project and type the command once | Starts a test copy, takes pictures, writes down what the app can do, and finds the worst problems and old bugs |
+| 2 | Answer five questions. "You choose" is always fine | Studies your logo, links, screenshots and videos |
+| 3 | Click through a sample of your busiest screens, and say go | Plans every screen: what comes first, what goes, what gets easier |
+| 4 | Try the finished copy and say what you do not like, in plain words | Builds screen by screen, looks at each one, measures it, corrects it |
+| 5 | Say "switch it" | Moves the new look into the live app, and leaves a way back |
 
-Good to know:
+**Works for** web apps, dashboards, CRMs, internal tools and websites. Phone apps too, but there Claude depends on screenshots from an emulator or from you.
 
-- **Show, don't describe.** A screen recording of an app you like is worth more than any adjective. Record at 60 frames a second and do each action twice. Claude measures how things move, frame by frame.
+**No app yet?** Claude looks first and tells you. This skill improves what exists. For an idea or an empty folder it can do the design part: rules, colors and a clickable sample to build from.
+
+## Show it what you like
+
+![The redesigned practice app in motion](docs/motion.webp)
+
+Videos are the best reference. Put them into the folder `ui-references` that Claude makes in your project:
+
+- **A screen recording** of an app whose animations you like. Record at 60 frames a second and do each action twice. Claude goes through it frame by frame and measures what moves, how far and how long.
+- **A reel or clip with design tips.** Claude reads the tips and uses the ones that fit your app.
+- **Links and screenshots:** one for your busiest screen, one for tables or lists.
+
+What it needs to watch videos comes with the skill.
+
+## What it brings along
+
+| Skill | Made by | What it decides here |
+| --- | --- | --- |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Paul Bakaus | Judging screens, rules for working tools |
+| [better-layout, better-typography and others](https://github.com/jakubkrehel/skills) | Jakub Krehel | Layout, type, surfaces, wording |
+| [animate, choreograph and others](https://github.com/emilkowalski/skills) | Emil Kowalski | Animations and gestures |
+| [Unslop](https://github.com/heydamir/unslop) | Damir Sokolovsky | What looks AI-made, and how to avoid it |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Next Level Builder | Fonts, palettes and chart types by product |
+| [Hallmark](https://github.com/Nutlope/hallmark) | Hallmark contributors, Together AI | Websites and landing pages |
+| [frontend-design](https://github.com/anthropics/skills) | Anthropic | Second opinion for websites |
+| [Astryx](https://github.com/meta/astryx) | Meta | Page layouts to learn from |
+| [web-design-guidelines, react-native-skills](https://github.com/vercel-labs/agent-skills) | Vercel | Final code checklist, phone apps |
+| [extract-taste](https://github.com/ibelick/skills) | Julien Thibeaut | Measuring a website you like |
+| [watch](https://github.com/bradautomates/claude-video) | Bradley Bonanno | Watching long videos and talks |
+| [Playwright CLI](https://github.com/microsoft/playwright-cli), [axe-core](https://github.com/dequelabs/axe-core) | Microsoft, Deque | Driving the browser, accessibility |
+
+They are downloaded from their makers, at fixed versions that were tested together. None of their files are in this project. Licenses are in [credits.md](skills/ui-redesign/references/credits.md).
+
+## Why you can trust it with a working app
+
+- **It works on a copy.** Your live app changes only when you say so.
+- **It proves that nothing broke.** It does your app's main tasks before the first change and again at the end, and compares what the app sent, downloaded and stored.
+- **It finds old bugs.** It goes through the pages and presses the tabs, sorts, filters and exports it can safely reach, before and after, and lists what was broken already apart from what is new.
+- **It is about use, not paint.** For every screen it writes down what you can now do faster or understand sooner. A screen that only got new colors counts as unfinished.
+- **It measures.** Contrast, status colors for color-blind people, keyboard use, screen widths from phone to large monitor, dropped animation frames.
+- **It forgets no corner.** Menus, dialogs, emails, the browser extension and the tab icon each have a line on a list.
+
+![The mailboxes page of the practice app before and after the redesign](docs/before-after-mailboxes.webp)
+
+*Another page of the practice app: the problem and its button stand where they belong, and nothing leaves holes.*
+
+## Good to know
+
+- **Type the command once per chat.** After that, just talk. On another day, type it again and it goes on where it stopped.
 - **Only one part?** Say so: `/ui-redesign only the animations`.
-- **Another day?** Open the project and type the command again. It goes on where it stopped.
 - **It takes a while.** A small app is a matter of one sitting. A big one needs hours and uses a lot of your Claude limit, because every screen is built and looked at.
+- **On your computer:** the helpers go into one folder, `~/.claude/ui-redesign-kit` (about 210 MB). No hooks, no changed settings. Notes and pictures go into `.ui-redesign` in your project, which stays out of git. To remove everything, delete the skill and that folder.
+- **Test data only.** The browser tool stops the usual requests that send, save or delete something, but it cannot recognize all of them (live connections, for example). That is why the skill works on a copy.
+- **Sign-in:** you do that yourself or use a test account. The saved sign-in stays in `.ui-redesign/signin.json` on your computer and is deleted at the end.
 
-## What makes it different
+## For developers
 
-- **It checks that nothing broke.** Before the first change it does your app's main tasks and writes down what the app sends, downloads and stores. At the end it does them again and compares. It also lists the screens, actions, fields and data calls it finds in the code.
-- **It looks.** Pictures of every screen, on your screen size and on a phone, before and after.
-- **It measures.** Contrast, keyboard use, pages that are too wide, dropped animation frames, and signs of a generic look such as pale tags, uneven cards and lone icons.
-- **It takes motion seriously.** Animations from your recordings are measured and rebuilt, each with a way in and a way out.
-- **It leaves no forgotten corners.** Every menu, dialog and corner has its own line on a list, and the work is done when the list is.
-- **It lets one expert decide each thing.** There are many good design skills, and they contradict each other. This one fetches the best ones and says who decides what.
-
-## What it does on your computer
-
-- The first run downloads the helper skills from their makers' GitHub pages and a few tools from npm into one folder, `~/.claude/ui-redesign-kit` (about 210 MB). The versions are fixed, so you get what was tested. It installs no hooks and changes no settings.
-- It works on a branch or a separate copy of your project. Notes and pictures go into `.ui-redesign`, which stays out of git.
-- The browser tool stops the usual requests that send, save or delete something. It cannot recognize all of them (live connections, for example), which is why the skill works on a copy with test data.
-- If your app needs a sign-in, you do that yourself or use a test account. The saved sign-in stays in `.ui-redesign/signin.json` on your computer. Delete it when you are done.
-- To remove everything, delete the skill and the folder `ui-redesign-kit` in your `.claude` folder.
-
-## The tools on their own
-
-Everything in [`skills/ui-redesign/scripts`](skills/ui-redesign/scripts) also works without the skill:
+The scripts in [`skills/ui-redesign/scripts`](skills/ui-redesign/scripts) also work on their own:
 
 | Script | What it does |
 | --- | --- |
-| `look.mjs` | Pictures of a running web app, measured problems, smoothness of its animations, and a before and after comparison of its main tasks |
+| `look.mjs` | Pictures of a running web app, measured problems, old and new errors, smoothness of animations, main tasks before and after |
 | `motion.mjs` | Reads a screen recording and writes down how its interface moves |
 | `palette.mjs` | Colors from a logo; a full light and dark set with every contrast measured |
 | `inventory.mjs` | Lists what an app can do and how consistent it is, and compares later |
 | `install.mjs` | Fetches the helpers |
 
-## Try it, test it, improve it
-
-`tests/demo` holds a small made-up sales app with a deliberately bad interface. Start it with `node tests/demo/server.mjs`, and let the skill loose on a copy of the folder.
+`tests/demo` holds the practice app with its deliberately bad interface. Start it with `node tests/demo/server.mjs`, and let the skill loose on a copy of the folder. The tests run on Windows, macOS and Linux:
 
 ```
 node skills/ui-redesign/scripts/install.mjs --only core,video
@@ -82,6 +115,6 @@ node --test tests/scripts.test.mjs
 
 Found a mistake, or a redesign that went wrong? Open an issue with a picture and the sentence you typed.
 
-## Credits and license
+## License
 
-MIT, see [LICENSE](LICENSE). The skill stands on the work of many others, and downloads their files instead of copying them. Every one of them is named with its license in [credits.md](skills/ui-redesign/references/credits.md).
+MIT, see [LICENSE](LICENSE). The helpers keep their own licenses.
