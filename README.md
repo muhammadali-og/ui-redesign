@@ -2,12 +2,16 @@
 
 [![tests](https://github.com/muhammadali-og/ui-redesign/actions/workflows/test.yml/badge.svg)](https://github.com/muhammadali-og/ui-redesign/actions/workflows/test.yml)
 
-**One AI skill that redesigns the app you already have: the look, the usability and the animations, without breaking what it does.** It brings fourteen design helpers along, so there is nothing else to collect. For Claude Code, OpenAI Codex and Google Antigravity.
+**One AI skill that redesigns the app you already have: the look, the usability and the animations, without breaking what it does.** It brings fourteen design helpers along (eleven skills and three tools), so there is nothing else to collect. For Claude Code, OpenAI Codex and Google Antigravity.
 
+<a href="https://muhammadali-og.github.io/ui-redesign/docs/launch.mp4">
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/today.webp">
-  <img src="docs/film.webp" alt="Film: a plain purple dashboard turns into a live city map. A van brings bikes to an empty station, the broken part of a bike is marked on a drawing, the app turns dark, and three phones show the mobile version." width="100%">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/launch-still.webp">
+  <img src="docs/launch.webp" alt="Launch film: every app has the same purple dashboard. Skill after skill has to be installed, until the screen is full: Ugh. Then one skill with all 11 inside turns the dashboard into a live city map, and every job still works." width="100%">
 </picture>
+</a>
+
+**[▶ Watch with sound](https://muhammadali-og.github.io/ui-redesign/docs/launch.mp4)** (32 seconds)
 
 ```
 npx skills add muhammadali-og/ui-redesign -g -a claude-code
@@ -18,6 +22,11 @@ Then open your project and type `/ui-redesign`. [Codex and Antigravity](#install
 ## More than new colors
 
 The skill asks what each screen is for, and rearranges it so that the next step is obvious.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/today.webp">
+  <img src="docs/film.webp" alt="Film: a plain purple dashboard turns into a live city map. A van brings bikes to an empty station, the broken part of a bike is marked on a drawing, the app turns dark, and three phones show the mobile version." width="100%">
+</picture>
 
 ![The start page before: four number boxes and a list of warnings. After: a city map with every station, the next van trip worked out, and today's rides compared with a usual day](docs/today.webp)
 
